@@ -1,0 +1,7 @@
+[data-install]{font:inherit;color:inherit;background:none;border:0;text-align:left;text-decoration:underline;text-underline-offset:4px;padding:8px 0;cursor:pointer}
+[data-install][hidden]{display:none!important}
+.install-dialog{box-sizing:border-box;width:min(92vw,460px);max-height:88vh;overflow:auto;border:0;border-radius:14px;padding:26px;background:#fff;color:#152720;font:15px/1.5 system-ui,sans-serif}
+.install-dialog::backdrop{background:#10161599}
+.install-dialog h2{margin:0 0 18px;font:600 23px/1.2 system-ui,sans-serif;letter-spacing:-.03em}
+.install-dialog p{font-size:15px;line-height:1.55;margin:14px 0}
+.install-dialog button{background:#152720;color:#fff;border:0;border-radius:6px;padding:12px 20px;cursor:pointer;font:inherit;width:100%}

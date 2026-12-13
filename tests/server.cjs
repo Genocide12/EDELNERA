@@ -22,8 +22,8 @@ const server=http.createServer(async(req,res)=>{
   return handle(req,res);
  }
  const path=url.pathname==='/'?'index.html':url.pathname.slice(1);
- if(!/^(index.html|assets\/[\w.-]+)$/.test(path)||!fs.existsSync(path)){res.writeHead(404);res.end();return}
- res.setHeader('content-type',({'js':'text/javascript','css':'text/css','html':'text/html','svg':'image/svg+xml'})[path.split('.').pop()]||'application/octet-stream');
+ if(!/^(index\.html|(?:assets|icons)\/[\w.-]+|manifest\.webmanifest|install\.(js|css)|sw\.js)$/.test(path)||!fs.existsSync(path)){res.writeHead(404);res.end();return}
+ res.setHeader('content-type',({'webmanifest':'application/manifest+json','png':'image/png','js':'text/javascript','css':'text/css','html':'text/html','svg':'image/svg+xml'})[path.split('.').pop()]||'application/octet-stream');
  res.end(fs.readFileSync(path));
 });
 module.exports={server,key:process.env.EDELNERA_OWNER_KEY};

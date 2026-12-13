@@ -19,6 +19,25 @@ assert.equal(await art.count(),2);
 await art.evaluateAll(images=>Promise.all(images.map(img=>img.decode())));}
 async function noOverflow(page,mode){const ok=await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth+2);assert.ok(ok,mode+' has horizontal overflow');}
 try{
+ const context=await browser.newContext();
+ const demo=await context.newPage();
+ const calls=[];
+ demo.on('request',req=>{if(req.url().includes('/api/store'))calls.push(req.url())});
+ await demo.goto(base+'?demo=1#/admin');
+ await demo.locator('.admin-shell').waitFor();
+ const baseline=await demo.locator('.metrics').first().textContent();
+ await demo.locator('[data-action="funds"]').click();
+ await demo.locator('#operation [name=amount]').fill('121.45');
+ await demo.locator('#operation [name=note]').fill('Test sandbox');
+ await demo.locator('#operation button').click();
+ assert.notEqual(await demo.locator('.metrics').first().textContent(),baseline);
+ assert.equal(await demo.evaluate(()=>localStorage.length),0);
+ await demo.close();
+ const reopened=await context.newPage();
+ await reopened.goto(base+'?demo=1#/admin');
+ assert.equal(await reopened.locator('.metrics').first().textContent(),baseline);
+ assert.deepEqual(calls,[]);
+ await context.close();
  const desktop=await browser.newPage({viewport:{width:1440,height:900},deviceScaleFactor:1});
  await load(desktop);await noOverflow(desktop,'desktop');
  await desktop.screenshot({path:'artifacts/home-viewport.png'});

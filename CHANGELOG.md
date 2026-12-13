@@ -1,5 +1,17 @@
 # EDELNERA — Changelog
 
+## v0.6.0 · 2026-12-13
+
+### Приложение и демо-панель
+
+[Открыть EDELNERA](https://edelnera.vercel.app/) · [Демо без кода](https://edelnera.vercel.app/?demo=1#/admin) · [Инструкция](https://github.com/Genocide12/EDELNERA/blob/main/README_RU.md)
+
+- Внизу страницы появилась кнопка «Установить приложение». Для экрана телефона, рабочего стола и вкладки браузера подготовлены иконки EDELNERA.
+- После первой загрузки доступен исходный каталог без сети. Обновление цен и остатков, вход владельца и сохранение рабочих операций требуют подключения.
+- Кнопка «Войти в админ-панель» открывает учебный каталог и журнал с примерами. Изменения хранятся в памяти страницы и сбрасываются после перезагрузки, закрытия или выхода из демо.
+- Закрытая панель владельца поддерживает поступления, продажи, возвраты, списания и управленческие отчёты в рублях. Профиль, мерки и примерочная удалены.
+- Витрина разделена на женскую и мужскую коллекции. В исходном каталоге сохранено 1 406 позиций. Демо-заказы не принимают оплату.
+
 ## v0.5.1 · 2026-11-13 — Russian Documentation & Data Storage Guide
 
 Added a full Russian README alongside the English guide and linked both from the repository front page. Documented the static catalogue source, repository-hosted placeholder images, browser-local Admin Studio data, uploaded photo storage, JSON backup, and the backend services required for shared production data.

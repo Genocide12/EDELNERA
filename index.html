@@ -3,14 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#ffffff">
   <meta name="description" content="EDELNERA — женская и мужская одежда. Каталог по бренду, размеру и цене.">
   <meta property="og:title" content="EDELNERA · The art of being yourself">
   <meta property="og:description" content="Luxury fashion concept — style that belongs to you.">
   <meta property="og:image" content="https://edelnera.vercel.app/assets/women.svg">
   <link rel="canonical" href="https://edelnera.vercel.app/">
-  <title>EDELNERA | The art of being yourself</title>
-  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <title>EDELNERA — женская и мужская одежда</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
@@ -19,6 +17,17 @@
   <script src="assets/imported-catalog.js" defer></script>
   <script src="assets/books.js" defer></script>
   <script src="assets/app.js" defer></script>
+<meta name="application-name" content="EDELNERA">
+<meta name="apple-mobile-web-app-title" content="EDELNERA">
+<meta name="theme-color" content="#111312">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-32.png" sizes="32x32">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" sizes="180x180" href="icons/icon-180.png">
+<link rel="stylesheet" href="install.css">
+<script src="install.js" defer></script>
 </head>
 <body data-theme="atelier">
   <div class="announcement" id="announcement"><span>THE EDELNERA EDITION</span> <i></i> <span>Осень / Зима 2026–27</span><button type="button" data-action="announcement-close" aria-label="Закрыть объявление">×</button></div>
@@ -64,7 +73,7 @@
         <div class="footer-note">FASHION ATELIER · CONCEPT 2026—27</div>
       </div>
       <div class="footer-links">
-        <div><strong>МАГАЗИН</strong><a href="#/catalog">Коллекция</a><a href="#/favorites">Избранное</a><a href="#/cart">Корзина</a></div>
+        <div><strong>МАГАЗИН</strong><button type="button" data-install>Установить приложение</button><a href="#/catalog">Коллекция</a><a href="#/favorites">Избранное</a><a href="#/cart">Корзина</a></div>
         <div><strong>КОЛЛЕКЦИИ</strong><a href="#/catalog?gender=women">Женское</a><a href="#/catalog?gender=men">Мужское</a></div>
         <div><strong>ПРОЕКТ</strong><a data-demo-entry href="?demo=1#/admin">Войти в админ-панель</a><a data-owner-entry href="#/admin">Вход владельца</a><a href="https://github.com/Genocide12/EDELNERA/releases" target="_blank" rel="noopener noreferrer">Версии на GitHub ↗</a></div>
       </div>

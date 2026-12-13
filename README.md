@@ -17,6 +17,12 @@ EDELNERA is a responsive clothing catalogue with separate women’s and men’s 
 
 The Vercel deployment serves catalogue updates and a private owner workspace for inventory, average cost, purchases, cash sales, returns, write-offs, operating expenses, capital flows and double-entry management reports in RUB. GitHub Pages serves the static catalogue. Demo orders remain browser-local and never post to the ledger.
 
+## Install or try the demo
+
+Use **Установить приложение** in the footer. On iOS, choose Share → Add to Home Screen in Safari. Supporting browsers open the installed site in a standalone window. After the first online visit the bundled catalogue works offline. Live stock and owner access require a connection.
+
+[Try the admin demo without a key](https://edelnera.vercel.app/?demo=1#/admin). It uses sample data in page memory. Closing, reloading or leaving the demo discards changes. The demo never reads or writes the owner database.
+
 ## Setup
 
 Use Node.js 22 or later. Run `npm ci`. Connect a private Vercel Blob store to the production project and set `EDELNERA_OWNER_KEY` to a cryptographically random secret of at least 32 characters. Keep credentials out of Git. The owner session expires after an hour.
