@@ -3,11 +3,12 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-  <meta name="theme-color" content="#f4f0e8">
+  <meta name="theme-color" content="#f8f5ee">
   <meta name="description" content="EDELNERA — современный fashion-atelier. Интерактивный магазин с персональной примерочной.">
   <meta property="og:title" content="EDELNERA · The art of being yourself">
   <meta property="og:description" content="Luxury fashion concept — style that belongs to you.">
-  <meta property="og:image" content="https://genocide12.github.io/EDELNERA/docs/hero.jpg">
+  <meta property="og:image" content="https://edelnera.vercel.app/docs/hero.jpg">
+  <link rel="canonical" href="https://edelnera.vercel.app/">
   <title>EDELNERA | The art of being yourself</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -24,7 +25,7 @@
       <button class="icon-button menu-toggle" data-action="menu" aria-label="Открыть меню" aria-expanded="false"><span class="hamburger">☰</span></button>
       <a href="#/" class="brand" aria-label="EDELNERA, главная">EDELNERA<span class="brand-dot">.</span></a>
       <nav class="desktop-nav" aria-label="Основная навигация">
-        <a href="#/catalog">Коллекция</a>
+        <a href="#/catalog?gender=women">Женское</a><a href="#/catalog?gender=men">Мужское</a><a href="#/catalog">Всё</a>
         <a href="#/studio">Примерочная <span class="nav-new">BETA</span></a>
         <a href="#/favorites">Избранное</a>
       </nav>
@@ -36,7 +37,7 @@
       </div>
     </div>
     <div class="mobile-nav" id="mobile-nav" hidden>
-      <a href="#/">Главная</a><a href="#/catalog">Коллекция</a><a href="#/studio">Примерочная</a><a href="#/favorites">Избранное</a><a href="#/profile">Профиль</a><a href="#/admin">Studio Admin</a>
+      <a href="#/">Главная</a><a href="#/catalog?gender=women">Женское</a><a href="#/catalog?gender=men">Мужское</a><a href="#/catalog">Всё</a><a href="#/studio">Примерочная</a><a href="#/favorites">Избранное</a><a href="#/profile">Профиль</a><a href="#/admin">Studio Admin</a>
     </div>
     <div class="theme-popover" id="theme-popover" hidden role="group" aria-label="Вариант оформления">
       <div class="popover-title">DESIGN DIRECTIONS</div>

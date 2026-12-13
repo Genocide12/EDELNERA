@@ -4,7 +4,7 @@
   <h3>Искусство быть собой</h3>
   <p>Премиальный fashion-магазин · редакционный дизайн · персональный стиль</p>
   <p>
-    <a href="https://genocide12.github.io/EDELNERA/"><strong>ОТКРЫТЬ ДЕМО ↗</strong></a>
+    <a href="https://edelnera.vercel.app/"><strong>ОТКРЫТЬ ДЕМО ↗</strong></a>
     &nbsp;&nbsp;·&nbsp;&nbsp;
     <a href="https://github.com/Genocide12/EDELNERA/releases"><strong>РЕЛИЗЫ ↗</strong></a>
     &nbsp;&nbsp;·&nbsp;&nbsp;

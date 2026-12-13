@@ -4,7 +4,7 @@
   <h3>The art of being yourself.</h3>
   <p>Next-generation fashion atelier · Editorial design · Personalized styling</p>
   <p>
-    <a href="https://genocide12.github.io/EDELNERA/"><strong>EXPLORE THE DEMO ↗</strong></a>
+    <a href="https://edelnera.vercel.app/"><strong>EXPLORE THE DEMO ↗</strong></a>
     &nbsp;&nbsp;·&nbsp;&nbsp;
     <a href="https://github.com/Genocide12/EDELNERA/releases"><strong>RELEASES ↗</strong></a>
     &nbsp;&nbsp;·&nbsp;&nbsp;

@@ -4,21 +4,34 @@ const STORAGE='edelnera:atelier-v3', PORTRAIT_MAX=8*1024*1024;
 const money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(Number(n)||0)+' ₽';
 const x=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const asURL=v=>{let u=String(v||'').trim();return /^(https:\/\/|docs\/|assets\/|data:image\/(png|jpeg|webp);base64,|blob:)/i.test(u)?u:'';};
-const image=p=>asURL(p?.image)||asURL(p?.images?.[0])||'docs/atelier-coat.jpg';
+const image=p=>asURL(p?.image)||asURL(p?.images?.[0])||'';
 const baseProducts=[
-{id:'coat-atelier',name:'Atelier Wool Coat',category:'Пальто',price:24900,compare:28900,stock:8,sizes:['XS','S','M','L'],image:'docs/atelier-coat.jpg',video:'',badge:'NEW EDITION',color:'Тёплый песок',material:'Шерсть / эластан',description:'Продуманный силуэт и мягкая линия плеча. Пальто, которое выбирает вас, а не наоборот.',featured:true},
-{id:'dress-muse',name:'Muse Evening Dress',category:'Платья',price:18700,compare:0,stock:12,sizes:['XS','S','M','L','XL'],image:'docs/atelier-dress.jpg',video:'',badge:'EDITOR’S PICK',color:'Натуральный',material:'Вискоза / шёлк',description:'Лёгкая пластика ткани и чистая архитектура линий. Для важных моментов без лишних слов.',featured:true},
-{id:'bag-elan',name:'Élan Signature Bag',category:'Аксессуары',price:13200,compare:0,stock:6,sizes:['ONE SIZE'],image:'docs/atelier-bag.jpg',video:'',badge:'LIMITED',color:'Карамель',material:'Экокожа',description:'Выразительная форма и тактильные детали. Минимум визуального шума.',featured:true},
-{id:'suit-line',name:'Line Tailored Suit',category:'Костюмы',price:32900,compare:36900,stock:4,sizes:['S','M','L','XL'],image:'docs/atelier-suit.jpg',video:'',badge:'ATELIER',color:'Графит',material:'Шерсть / вискоза',description:'Строгий характер современной классики. Гармония структуры и движения.',featured:true},
-{id:'coat-heritage',name:'Heritage Trench',category:'Пальто',price:21900,compare:0,stock:9,sizes:['S','M','L','XL'],image:'docs/atelier-coat.jpg',video:'',badge:'',color:'Песочный',material:'Хлопок / полиэстер',description:'Лаконичная форма, для города и путешествий.',featured:false},
-{id:'dress-noire',name:'Noire Midi Dress',category:'Платья',price:16400,compare:19800,stock:5,sizes:['XS','S','M','L'],image:'docs/atelier-dress.jpg',video:'',badge:'SELECTED',color:'Чёрный',material:'Вискоза',description:'Чистая линия и элегантный силуэт.',featured:false},
-{id:'bag-classic',name:'EDELNERA Small Tote',category:'Аксессуары',price:9800,compare:0,stock:13,sizes:['ONE SIZE'],image:'docs/atelier-bag.jpg',video:'',badge:'',color:'Шоколад',material:'Экокожа',description:'Всё необходимое, без ничего лишнего.',featured:false},
-{id:'suit-studio',name:'Studio Blazer',category:'Костюмы',price:15400,compare:0,stock:7,sizes:['XS','S','M','L','XL'],image:'docs/atelier-suit.jpg',video:'',badge:'',color:'Тёмно-зелёный',material:'Твил',description:'Пластичная посадка, выразительные детали.',featured:false}
+{id:'coat-atelier',name:'Atelier Wool Coat',category:'Пальто',price:24900,compare:28900,stock:8,sizes:['XS','S','M','L'],image:'',video:'',badge:'NEW EDITION',color:'Тёплый песок',material:'Шерсть / эластан',description:'Продуманный силуэт и мягкая линия плеча. Пальто, которое выбирает вас, а не наоборот.',featured:true},
+{id:'dress-muse',name:'Muse Evening Dress',category:'Платья',price:18700,compare:0,stock:12,sizes:['XS','S','M','L','XL'],image:'',video:'',badge:'EDITOR’S PICK',color:'Натуральный',material:'Вискоза / шёлк',description:'Лёгкая пластика ткани и чистая архитектура линий. Для важных моментов без лишних слов.',featured:true},
+{id:'bag-elan',name:'Élan Signature Bag',category:'Аксессуары',price:13200,compare:0,stock:6,sizes:['ONE SIZE'],image:'',video:'',badge:'LIMITED',color:'Карамель',material:'Экокожа',description:'Выразительная форма и тактильные детали. Минимум визуального шума.',featured:true},
+{id:'suit-line',name:'Line Tailored Suit',category:'Костюмы',price:32900,compare:36900,stock:4,sizes:['S','M','L','XL'],image:'',video:'',badge:'ATELIER',color:'Графит',material:'Шерсть / вискоза',description:'Строгий характер современной классики. Гармония структуры и движения.',featured:true},
+{id:'coat-heritage',name:'Heritage Trench',category:'Пальто',price:21900,compare:0,stock:9,sizes:['S','M','L','XL'],image:'',video:'',badge:'',color:'Песочный',material:'Хлопок / полиэстер',description:'Лаконичная форма, для города и путешествий.',featured:false},
+{id:'dress-noire',name:'Noire Midi Dress',category:'Платья',price:16400,compare:19800,stock:5,sizes:['XS','S','M','L'],image:'',video:'',badge:'SELECTED',color:'Чёрный',material:'Вискоза',description:'Чистая линия и элегантный силуэт.',featured:false},
+{id:'bag-classic',name:'EDELNERA Small Tote',category:'Аксессуары',price:9800,compare:0,stock:13,sizes:['ONE SIZE'],image:'',video:'',badge:'',color:'Шоколад',material:'Экокожа',description:'Всё необходимое, без ничего лишнего.',featured:false},
+{id:'suit-studio',name:'Studio Blazer',category:'Костюмы',price:15400,compare:0,stock:7,sizes:['XS','S','M','L','XL'],image:'',video:'',badge:'',color:'Тёмно-зелёный',material:'Твил',description:'Пластичная посадка, выразительные детали.',featured:false}
 ];
 const inventory=Array.isArray(window.edelneraInventory)?window.edelneraInventory:[];
 const seed=()=>({products:[...JSON.parse(JSON.stringify(baseProducts)),...inventory],cart:[],favorites:[],orders:[],coupons:[{code:'WELCOME10',discount:10,active:true}],profile:{height:'',chest:'',waist:'',hips:'',shoulders:'',name:''},settings:{season:'AUTUMN / WINTER 2026—27',heroTitle:'Искусство\nбыть собой.',heroSubtitle:'Современная элегантность, созданная вокруг вашей индивидуальности.',heroVideo:'',announcement:'THE EDELNERA EDITION',inventoryImported:true},theme:'atelier'});
 function load(){try{const raw=localStorage.getItem(STORAGE);if(!raw)return seed();const a=JSON.parse(raw);const s=seed();if(a&&typeof a==='object'){for(const key of ['products','cart','favorites','orders','coupons'])if(Array.isArray(a[key]))s[key]=a[key];if(a.profile&&typeof a.profile==='object')s.profile={...s.profile,...a.profile};if(a.settings&&typeof a.settings==='object')s.settings={...s.settings,...a.settings};if(Array.isArray(a.products)&&!a.settings?.inventoryImported){const seen=new Set(a.products.map(p=>String(p.id)));s.products=[...a.products,...inventory.filter(p=>!seen.has(String(p.id)))];s.settings.inventoryImported=true;}if(['atelier','noir','malachite'].includes(a.theme))s.theme=a.theme;}return s}catch(e){return seed()}}
+// Retire the demo shots in saved catalogues too, keeping user uploads.
+function clearSamples(products){
+ const sample=src=>/^docs\/atelier-(coat|bag|dress|suit)\.jpg$/.test(src);
+ for(const p of products){
+  if(sample(p.image))p.image='';
+  if(Array.isArray(p.images))p.images=p.images.filter(src=>src&&!sample(src));
+ }
+}
+clearSamples(inventory);
 let db=load();
+clearSamples(db.products);
+const facets={};
+const resetFacets=()=>Object.assign(facets,{brand:'',size:'',min:'',max:'',stock:false,sale:false});
+resetFacets();
 const view={route:'home',filter:'Все',sort:'featured',search:'',selectedSize:'M',adminTab:'dashboard',editId:null,pick:db.products[0]?.id,face:null,faceX:40,faceY:10,faceScale:1,motion:false,uploadedImages:[],quickIndex:0,quickId:null,catalogPage:0,adminPage:0,appliedPromo:'',orderDone:null,adminSearch:'',videoPreview:null};
 const el=id=>document.getElementById(id);
 const product=id=>db.products.find(p=>p.id===id);
@@ -35,7 +48,7 @@ const path=(slug='')=>'#/'+slug.replace(/^\//,'');
 const nav=(slug)=>{location.hash=path(slug);if(!slug)render()};
 const pageHeader=(k,title,description='')=>`<section class="container page-intro"><div class="kicker">${x(k)}</div><h1>${x(title)}</h1>${description?`<p class="muted">${x(description)}</p>`:''}</section>`;
 const btn=(label,action,extra='')=>`<button type="button" class="btn ${extra}" data-action="${action}">${label}</button>`;
-const imgTag=(p,cl='')=>`<img src="${x(image(p))}" alt="${x(p.name)}" class="${cl}" loading="lazy">`;
+const imgTag=(p,cl='')=>!image(p)?`<span class="swatch ${cl}"><small>${x(p.category)}</small><b>${x(p.brand||'EDELNERA')}</b><small>${x((p.sizes||[]).join(' · '))}</small></span>`:`<img src="${x(image(p))}" alt="${x(p.name)}" class="${cl}" loading="lazy">`;
 const iconHeart=on=>on?'♥':'♡';
 function savedTheme(){document.body.dataset.theme=db.theme;document.querySelectorAll('[data-theme-pick]').forEach(b=>b.classList.toggle('active',b.dataset.themePick===db.theme));}
 function promoDiscount(code){return db.coupons.find(c=>c.active&&c.code.toUpperCase()===String(code).toUpperCase())||null}
@@ -43,9 +56,9 @@ function card(p){
 const fav=db.favorites.includes(p.id);
 const video=asURL(p.video);
 return `<article class="product-card" data-id="${x(p.id)}">
- <div class="product-media" tabindex="0" role="button" data-action="media" data-id="${x(p.id)}" aria-label="Оживить изображение: ${x(p.name)}">
+ <div class="product-media" tabindex="0" role="button" data-action="media" data-id="${x(p.id)}" aria-label="Открыть товар: ${x(p.name)}">
  ${imgTag(p)}${video?`<video playsinline muted loop preload="none" src="${x(video)}" aria-label="Видео товара"></video>`:''}
- <button class="product-zoom" type="button" data-action="quick-view" data-id="${x(p.id)}" aria-label="Открыть фото товара крупнее: ${x(p.name)}">УВЕЛИЧИТЬ ФОТО ↗</button>
+ <button class="product-zoom" type="button" data-action="quick-view" data-id="${x(p.id)}" aria-label="Подробнее: ${x(p.name)}">${image(p)?'УВЕЛИЧИТЬ ФОТО':'ПОДРОБНЕЕ'} ↗</button>
  <span class="media-shimmer"></span><span class="media-progress"></span><span class="media-prompt">${video?'▶ WATCH MOTION':'✦ TOUCH TO ANIMATE'}</span>
  ${p.badge?`<span class="product-badge">${x(p.badge)}</span>`:''}
  </div>${gallery(p).length>1?`<div class="product-thumbnails" aria-label="Фотографии товара">${gallery(p).map((src,i)=>`<button type="button" class="product-thumb ${i===0?'active':''}" data-action="card-photo" data-index="${i}" data-id="${x(p.id)}" aria-label="Показать фото ${i+1}"><img src="${x(src)}" alt=""></button>`).join('')}</div>`:''}<button class="wish ${fav?'active':''}" type="button" aria-label="${fav?'Убрать из избранного':'В избранное'}" data-action="favorite" data-id="${x(p.id)}">${iconHeart(fav)}</button>
@@ -61,37 +74,65 @@ const heroVideo=asURL(db.settings.heroVideo);
 const headings=x(db.settings.heroTitle||'Искусство\nбыть собой.').replace(/\n/g,'<br>');
 return `<section class="hero">
 <div class="hero-content"><div class="kicker">EDELNERA / ${x(db.settings.season)}</div><h1>${headings}</h1>
-<p class="hero-intro">${x(db.settings.heroSubtitle)}</p><div class="hero-buttons"><a class="btn light" href="#/catalog">СМОТРЕТЬ КОЛЛЕКЦИЮ <span>↗</span></a><a class="link-under" href="#/studio">ПРИМЕРОЧНАЯ ↗</a></div>
+<p class="hero-intro">${x(db.settings.heroSubtitle)}</p><div class="hero-buttons"><a class="btn light" href="#/catalog?gender=women">Женское ↗</a><a class="btn light" href="#/catalog?gender=men">Мужское ↗</a><a class="link-under" href="#/catalog">Вся коллекция</a></div>
 <div class="hero-side-mark">THE ART OF BEING YOURSELF</div></div>
-<div class="hero-image">${heroVideo?`<video autoplay loop muted playsinline preload="metadata" poster="docs/hero.jpg" src="${x(heroVideo)}"></video>`:'<img src="docs/hero.jpg" alt="Editorial portrait, EDELNERA collection">'}
-<div class="hero-chip">${heroVideo?'FASHION FILM / VIDEO':'EDITORIAL MOTION / PHOTO'}</div><div class="hero-pagination">01 / 03</div></div>
+<div class="hero-image">${heroVideo?`<video autoplay loop muted playsinline src="${x(heroVideo)}"></video>`:`<div class="silk" aria-hidden="true"><i>E</i><span>MAISON &nbsp; / &nbsp; EDELNERA</span></div>`}</div>
 </section>
 <div class="ticker"><span>MADE TO EXPRESS</span><span>YOUR SILHOUETTE</span><span>NEW EDITION 2027</span><span>STYLE, PERSONALIZED</span></div>
 <section class="section container"><div class="spread" style="margin-bottom:38px"><div><div class="kicker">EXPLORE THE COLLECTION</div><h2 style="margin:15px 0 0">Форма вашей<br>индивидуальности.</h2></div><a class="link-under" href="#/catalog">Вся коллекция ↗</a></div>
 <div class="feature-grid">${[
-{cat:'Пальто',title:'Outerwear',img:'docs/atelier-coat.jpg',label:'01 / CITY ELEGANCE'},
-{cat:'Платья',title:'Evening',img:'docs/atelier-dress.jpg',label:'02 / THE EVENING EDIT'},
-{cat:'Костюмы',title:'Tailoring',img:'docs/atelier-suit.jpg',label:'03 / PRECISION'}
-].map(t=>`<a class="feature-card" href="${path('catalog?category='+encodeURIComponent(t.cat))}"><img src="${t.img}" alt="${x(t.title)}"><div class="feature-caption"><span class="kicker">${t.label}</span><h3>${t.title} ↗</h3></div></a>`).join('')}</div></section>
+{cat:'Пальто',title:'Outerwear',label:'01 / CITY ELEGANCE'},
+{cat:'Платья',title:'Evening',label:'02 / THE EVENING EDIT'},
+{cat:'Костюмы',title:'Tailoring',label:'03 / PRECISION'}
+].map(t=>`<a class="feature-card" href="${path('catalog?category='+encodeURIComponent(t.cat))}"><em aria-hidden="true">${t.title[0]}</em><div class="feature-caption"><span class="kicker">${t.label}</span><h3>${t.title} ↗</h3></div></a>`).join('')}</div></section>
 <section class="section container" style="padding-top:0"><div class="spread" style="margin-bottom:35px"><div><div class="kicker">CURATED FOR YOU</div><h2 style="margin:15px 0 0">Выбор ателье.</h2></div><a class="link-under" href="#/catalog">Открыть каталог ↗</a></div>${cards(db.products.filter(p=>p.featured).slice(0,4))}</section>
 <section class="container"><div class="banner"><div><div class="kicker">YOUR OWN SILHOUETTE</div><h2>Ваше лицо. Ваши мерки.<br>Ваш взгляд на стиль.</h2><p>Соберите свой профиль, выберите образ и посмотрите визуальный предпросмотр. Фотография остаётся только на вашем устройстве.</p></div><a class="btn light" href="#/studio">ПЕРЕЙТИ В STUDIO ↗</a></div></section>
 <section class="section container"><div class="spread" style="margin-bottom:25px"><div><div class="kicker">THREE DESIGN DIRECTIONS</div><h2 style="margin-top:16px">Настроение EDELNERA.</h2></div></div><div class="grid-three">${[['atelier','01','ATELIER','Тёплая архитектура света'],['noir','02','NOIR','Современная глубина'],['malachite','03','MALACHITE','Свежесть природного минерала']].map(([theme,n,name,sub])=>`<button class="panel" type="button" data-theme-pick="${theme}" style="text-align:left"><div class="kicker">${n} / DIRECTION</div><h3 class="serif" style="font-size:2.1rem;margin:14px 0">${name}</h3><p class="muted small">${sub}</p><span class="link-under">Примерить оформление ↗</span></button>`).join('')}</div></section>`;
 }
+const departments={women:'Женский',men:'Мужской'};
+function collection(){
+ return db.products.filter(p=>!view.department||p.gender===departments[view.department]);
+}
 function filteredProducts(){
-let arr=[...db.products];if(view.filter!=='Все')arr=arr.filter(p=>p.category===view.filter);
-if(view.search.trim()){const q=view.search.toLocaleLowerCase('ru');arr=arr.filter(p=>[p.name,p.category,p.color,p.description,p.sku,p.brand].some(v=>String(v||'').toLocaleLowerCase('ru').includes(q)));}
+let arr=collection();if(view.filter!=='Все')arr=arr.filter(p=>p.category===view.filter);
+const normalize=v=>String(v||'').toLowerCase().replaceAll('ё','е');
+const words=normalize(view.search).trim().split(/\s+/);
+arr=arr.filter(p=>{
+ if(facets.brand&&p.brand!==facets.brand)return false;
+ if(facets.size&&!(p.sizes||[]).map(String).includes(facets.size))return false;
+ if(facets.stock&&p.stock<=0||facets.sale&&!(p.compare>p.price))return false;
+ if(facets.min&&p.price<Number(facets.min)||facets.max&&p.price>Number(facets.max))return false;
+ const text=normalize([p.name,p.category,p.color,p.description,p.sku,p.brand,p.material].join(' '));
+ return words.every(word=>text.includes(word));
+});
 if(view.sort==='price-asc')arr.sort((a,b)=>a.price-b.price);
 if(view.sort==='price-desc')arr.sort((a,b)=>b.price-a.price);
 if(view.sort==='name')arr.sort((a,b)=>a.name.localeCompare(b.name,'ru'));
 if(view.sort==='featured')arr.sort((a,b)=>Number(b.featured)-Number(a.featured));
 return arr;
 }
+function facetSelect(key,label,values){
+ const options=[...new Set(values.filter(Boolean).map(String))].sort(new Intl.Collator('ru',{numeric:true}).compare);
+ return `<label>${label}<select class="field" data-facet="${key}"><option value="">Все</option>${options.map(v=>`<option ${facets[key]===v?'selected':''} value="${x(v)}">${x(v)}</option>`).join('')}</select></label>`;
+}
 function catalog(){
 const arr=filteredProducts();
-return `${pageHeader('COLLECTION / 2027','Коллекция.','Каждая вещь — продолжение характера. Наведите курсор или коснитесь фотографии, чтобы оживить кадр.')}
-<section class="container"><div class="strip"><div class="filters">${categories().map(c=>`<button class="filter-pill ${c===view.filter?'active':''}" data-action="filter" data-value="${x(c)}">${x(c)}</button>`).join('')}</div><span class="muted tiny" id="item-count">${arr.length} товаров</span></div>
-<div class="catalog-controls"><input id="catalog-search" class="field site-input" type="search" placeholder="Поиск по коллекции..." value="${x(view.search)}" aria-label="Поиск по каталогу">
+const items=collection();
+const groups=['Все',...new Set(items.map(p=>p.category).filter(Boolean))];
+return `<section class="container collection">
+<nav class="departments" aria-label="Коллекции">
+${[['women','Женское'],['men','Мужское'],['','Все товары']].map(([key,title])=>`<a href="#/catalog${key?'?gender='+key:''}" ${key===view.department?'aria-current="page"':''}>${title}</a>`).join('')}
+</nav>
+<div class="strip"><div class="filters">${groups.map(c=>`<button class="filter-pill ${c===view.filter?'active':''}" data-action="filter" data-value="${x(c)}">${x(c)}</button>`).join('')}</div><span class="muted tiny" id="item-count" aria-live="polite">Найдено · ${arr.length}</span></div>
+<div class="catalog-controls"><input id="catalog-search" class="field site-input" type="search" placeholder="Бренд, название или артикул" value="${x(view.search)}" aria-label="Поиск по каталогу">
 <label class="small">Сортировка <select class="field" id="catalog-sort" style="margin-left:9px;width:auto;min-width:180px"><option value="featured" ${view.sort==='featured'?'selected':''}>Рекомендованные</option><option value="price-asc" ${view.sort==='price-asc'?'selected':''}>Сначала дешевле</option><option value="price-desc" ${view.sort==='price-desc'?'selected':''}>Сначала дороже</option><option value="name" ${view.sort==='name'?'selected':''}>По названию</option></select></label></div>
+<div class="facets">
+${facetSelect('brand','Бренд',items.map(p=>p.brand))}
+${facetSelect('size','Размер',items.flatMap(p=>p.sizes||[]))}
+${['min','max'].map((key,i)=>`<label>Цена ${i?'до':'от'}, ₽<input class="field" type="number" min="0" data-facet="${key}" value="${x(facets[key])}"></label>`).join('')}
+<label><input type="checkbox" data-facet="stock" ${facets.stock?'checked':''}> В наличии</label>
+<label><input type="checkbox" data-facet="sale" ${facets.sale?'checked':''}> Со скидкой</label>
+<button class="btn outline small" data-action="reset-filters">Сбросить</button></div>
 <div id="catalog-area">${catalogArea(arr)}</div></section>`;
 }
 function detail(id){
@@ -100,7 +141,7 @@ const sizes=Array.isArray(p.sizes)&&p.sizes.length?p.sizes:['ONE SIZE'];
 if(!sizes.includes(view.selectedSize))view.selectedSize=sizes[0];
 const rec=recommend(p);
 return `<div class="container"><div class="breadcrumb"><a href="#/">Главная</a> / <a href="#/catalog">Коллекция</a> / ${x(p.category)}</div>
-<div class="detail-grid"><div class="detail-photo" data-action="quick-view" data-id="${x(p.id)}" role="button" tabindex="0" aria-label="Открыть фотографии товара крупнее">${imgTag(p)}${asURL(p.video)?`<button class="btn small" type="button" data-action="product-video" data-id="${x(p.id)}" style="position:relative;bottom:56px;left:20px">▶ Посмотреть видео модели</button>`:''}<span class="detail-zoom-hint">ОТКРЫТЬ ФОТОГАЛЕРЕЮ ↗</span></div>
+<div class="detail-grid"><div class="detail-photo" data-action="quick-view" data-id="${x(p.id)}" role="button" tabindex="0" aria-label="Карточка товара">${imgTag(p)}${asURL(p.video)?`<button class="btn small" type="button" data-action="product-video" data-id="${x(p.id)}" style="position:relative;bottom:56px;left:20px">▶ Посмотреть видео модели</button>`:''}<span class="detail-zoom-hint">${image(p)?'ОТКРЫТЬ ФОТОГАЛЕРЕЮ ↗':'ФОТО СКОРО'}</span></div>
 <div class="detail-side"><div class="kicker">${x(p.brand||p.category)}${p.sku?` / ${x(p.sku)}`:' / EDELNERA EDITION'}</div><h1>${x(p.name)}</h1><div class="detail-price">${money(p.price)} ${p.compare>p.price?`<span class="strike">${money(p.compare)}</span>`:''}</div>
 <p class="muted">${x(p.description)}</p><div class="info-table"><div><span>Материал</span><strong>${x(p.material)}</strong></div><div><span>Цвет</span><strong>${x(p.color)}</strong></div><div><span>На складе</span><strong>${Math.max(0,Number(p.stock)||0)} шт. (демо)</strong></div></div>
 <div class="spread"><strong class="small">ВЫБЕРИТЕ РАЗМЕР</strong><a class="tiny muted" href="#/profile">Мои мерки ↗</a></div><div class="size-row">${sizes.map(size=>`<button class="size-pill ${view.selectedSize===size?'selected':''}" data-action="size" data-value="${x(size)}">${x(size)}</button>`).join('')}</div>
@@ -172,7 +213,7 @@ const face=view.face;
 const rec=p?recommend(p):'';
 return pageHeader('EDELNERA PERSONAL STUDIO','Примерочная.','Выберите вещь, добавьте лицо и вручную настройте положение портрета. Это композиционный предпросмотр — не физическая AI-примерка.')+
 `<section class="container"><div class="studio-layout"><div><div class="stage ${view.motion?'stage-motion':''}" id="studio-stage" style="--face-x:${view.faceX}%;--face-y:${view.faceY}%;--face-scale:${view.faceScale}">
-${p?`<img class="stage-image" src="${x(image(p))}" alt="Образ: ${x(p.name)}">`:''}
+${p&&!image(p)?imgTag(p):p?`<img class="stage-image" src="${x(image(p))}" alt="Образ: ${x(p.name)}">`:''}
 ${face?`<img id="studio-face" class="stage-face" src="${x(face)}" alt="Наложенный портрет лица" draggable="false">`:''}
 <div class="stage-tag">VISUAL CONCEPT · NOT AI TRY-ON</div></div>
 <div class="notice"><strong>Как это работает:</strong> фото лица можно перетаскивать по кадру. Кнопка «Оживить» добавляет плавное движение изображения; она не создаёт видео с вашим участием. Для реалистичной замены лица и подбора одежды по телу нужна AI-интеграция.</div></div>
@@ -246,7 +287,14 @@ ${[['01','МАГАЗИН','Каталог, категории, фильтры, �
 }
 function render(){
 const hash=(location.hash||'#/').replace(/^#\/?/,'');const [raw,qs]=hash.split('?');const [name='home',id]=raw.split('/');view.route=name||'home';
-if(name==='catalog'&&qs){const q=new URLSearchParams(qs);if(q.has('category'))view.filter=q.get('category');}
+if(name==='catalog'){
+ const q=new URLSearchParams(qs);
+ const department=Object.hasOwn(departments,q.get('gender'))?q.get('gender'):'';
+ if(view.department!==department||view.categoryLink!==q.get('category')){
+  resetFacets();
+  Object.assign(view,{department,categoryLink:q.get('category'),filter:q.get('category')||'Все',catalogPage:0,search:'',sort:'featured'});
+ }
+}
 if(name==='studio'&&qs){const q=new URLSearchParams(qs);if(q.has('item')&&product(q.get('item')))view.pick=q.get('item');}
 let html;
 switch(name){
@@ -261,7 +309,7 @@ el('mobile-nav').hidden=true;document.querySelector('.menu-toggle').setAttribute
 el('theme-popover').hidden=true;
 if(el('announcement'))el('announcement').firstElementChild.textContent=db.settings.announcement;
 savedTheme();
-document.querySelectorAll('img').forEach(img=>{img.addEventListener('error',()=>{if(!img.dataset.fallback){img.dataset.fallback='1';img.src='docs/atelier-coat.jpg';}})});
+
 }
 function add(id,size=view.selectedSize){
 const p=product(id);if(!p||p.stock<=0){notice('Товар сейчас недоступен');return}
@@ -282,17 +330,17 @@ function modal(content,extraClass=''){
 el('modal-root').innerHTML=`<div class="modal-backdrop" data-action="modal-backdrop"><section role="dialog" aria-modal="true" class="modal ${x(extraClass)}" aria-label="EDELNERA"><button class="modal-close" data-action="modal-close" aria-label="Закрыть">×</button>${content}</section></div>`;
 document.body.classList.add('modal-open');el('modal-root').querySelector('.modal-close').focus();
 }
-function gallery(p){return Array.isArray(p?.images)&&p.images.length?p.images.map(asURL).filter(Boolean):[image(p)]}
-function productQuickView(id){const p=product(id);if(!p)return;view.quickId=id;view.quickIndex=0;const photos=gallery(p);modal(`<div class="quick-view"><div class="quick-gallery"><button class="gallery-arrow" data-action="quick-move" data-delta="-1" aria-label="Предыдущее фото" ${photos.length<2?'hidden':''}>‹</button><img id="quick-photo" src="${x(photos[0])}" alt="${x(p.name)}, фото 1 из ${photos.length}"><button class="gallery-arrow" data-action="quick-move" data-delta="1" aria-label="Следующее фото" ${photos.length<2?'hidden':''}>›</button><span id="quick-photo-count" class="gallery-count">1 / ${photos.length}</span></div><div class="quick-info"><div class="kicker">${x(p.category)} / EDELNERA</div><h2>${x(p.name)}</h2><div class="detail-price">${money(p.price)}</div><p class="muted">${x(p.description||'Выразительная форма и продуманные детали.')}</p><div class="field-hint">Фото ${photos.length>1?'1 из '+photos.length:'товара'} · ${Math.max(0,Number(p.stock)||0)} шт. в демо-остатке</div><div class="quick-actions"><a class="btn outline" href="${path('product/'+encodeURIComponent(p.id))}" data-action="modal-close">ПОДРОБНЕЕ ↗</a><button class="btn" data-action="quick-add" data-id="${x(p.id)}" ${p.stock<=0?'disabled':''}>В КОРЗИНУ</button></div></div></div>`,'quick-view-modal');}
+function gallery(p){return Array.isArray(p?.images)&&p.images.length?p.images.map(asURL).filter(Boolean):[image(p)].filter(Boolean)}
+function productQuickView(id){const p=product(id);if(!p)return;view.quickId=id;view.quickIndex=0;const photos=gallery(p);if(!photos.length){location.hash=path("product/"+id);return}modal(`<div class="quick-view"><div class="quick-gallery"><button class="gallery-arrow" data-action="quick-move" data-delta="-1" aria-label="Предыдущее фото" ${photos.length<2?'hidden':''}>‹</button><img id="quick-photo" src="${x(photos[0])}" alt="${x(p.name)}, фото 1 из ${photos.length}"><button class="gallery-arrow" data-action="quick-move" data-delta="1" aria-label="Следующее фото" ${photos.length<2?'hidden':''}>›</button><span id="quick-photo-count" class="gallery-count">1 / ${photos.length}</span></div><div class="quick-info"><div class="kicker">${x(p.category)} / EDELNERA</div><h2>${x(p.name)}</h2><div class="detail-price">${money(p.price)}</div><p class="muted">${x(p.description||'Выразительная форма и продуманные детали.')}</p><div class="field-hint">Фото ${photos.length>1?'1 из '+photos.length:'товара'} · ${Math.max(0,Number(p.stock)||0)} шт. в демо-остатке</div><div class="quick-actions"><a class="btn outline" href="${path('product/'+encodeURIComponent(p.id))}" data-action="modal-close">ПОДРОБНЕЕ ↗</a><button class="btn" data-action="quick-add" data-id="${x(p.id)}" ${p.stock<=0?'disabled':''}>В КОРЗИНУ</button></div></div></div>`,'quick-view-modal');}
 function quickViewMove(delta){const p=product(view.quickId);if(!p)return;const photos=gallery(p);view.quickIndex=(view.quickIndex+Number(delta)+photos.length)%photos.length;const img=el('quick-photo');if(img){img.src=photos[view.quickIndex];img.alt=`${p.name}, фото ${view.quickIndex+1} из ${photos.length}`;}const count=el('quick-photo-count');if(count)count.textContent=`${view.quickIndex+1} / ${photos.length}`;}
 function closeModal(){el('modal-root').innerHTML='';document.body.classList.remove('modal-open');view.uploadedImages=[];}
 function uploadedPreview(){return view.uploadedImages.map((src,i)=>`<div class="admin-image-thumb ${i===0?'is-main':''}" draggable="true" data-image-drag="${i}"><img src="${x(src)}" alt="Фото ${i+1}"><div class="admin-image-tools"><button type="button" class="image-main-button" data-action="main-uploaded-image" data-index="${i}" aria-pressed="${i===0}">${i===0?'★ ГЛАВНОЕ':'☆ ГЛАВНОЕ'}</button><button type="button" class="image-remove-button" data-action="remove-uploaded-image" data-index="${i}" aria-label="Удалить фото ${i+1}">×</button></div><span class="image-order">${i+1}</span><div class="image-reorder"><button type="button" data-action="move-uploaded-image" data-index="${i}" data-delta="-1" aria-label="Переместить фото выше" ${i===0?'disabled':''}>↑</button><button type="button" data-action="move-uploaded-image" data-index="${i}" data-delta="1" aria-label="Переместить фото ниже" ${i===view.uploadedImages.length-1?'disabled':''}>↓</button></div></div>`).join('')||'<span class="field-hint">Загруженные фото появятся здесь.</span>';}
 function productModal(id){
-const p=id?product(id):null;const data=p||{id:'',sku:'',brand:'',name:'',category:'Пальто',price:'',compare:'',stock:1,sizes:['S','M','L'],color:'',material:'',description:'',image:'docs/atelier-coat.jpg',video:'',badge:'',featured:false};
+const p=id?product(id):null;const data=p||{id:'',sku:'',brand:'',name:'',category:'Пальто',price:'',compare:'',stock:1,sizes:['S','M','L'],color:'',material:'',description:'',image:'',video:'',badge:'',featured:false};
 const sizeChoices=[...new Set(['XXS','XS','S','M','L','XL','XXL','34','36','38','40','42','44','46','48','50','52','54','56','58','ONE SIZE',...(data.sizes||[])])];
 view.uploadedImages=p?gallery(p).slice(0,6):[];
 modal(`<div class="kicker">EDELNERA / CATALOGUE EDITOR</div><h2 style="margin:14px 0 25px">${p?'Изменить товар.':'Новый товар.'}</h2>
-<form id="product-form"><input name="id" type="hidden" value="${x(data.id)}">
+<form id="product-form"><label class="field-group">Коллекция<select class="field" name="gender"><option value="">Без указания пола</option>${Object.values(departments).map(g=>`<option ${data.gender===g?'selected':''}>${g}</option>`).join('')}</select></label><input name="id" type="hidden" value="${x(data.id)}">
 <div class="grid-two"><div class="field-group"><label class="field-label">Название<input class="field" name="name" maxlength="100" value="${x(data.name)}" required></label></div>
 <div class="field-group"><label class="field-label">Категория<input class="field" name="category" list="product-categories" maxlength="70" value="${x(data.category)}" required></label><datalist id="product-categories">${categories().slice(1).map(c=>`<option value="${x(c)}">`).join('')}</datalist></div></div>
 <div class="grid-two"><label class="field-group"><span class="field-label">Артикул</span><input class="field" name="sku" maxlength="80" value="${x(data.sku||'')}"></label><label class="field-group"><span class="field-label">Бренд</span><input class="field" name="brand" maxlength="80" value="${x(data.brand||'')}"></label></div>
@@ -304,7 +352,7 @@ modal(`<div class="kicker">EDELNERA / CATALOGUE EDITOR</div><h2 style="margin:14
 <div class="grid-two"><fieldset class="field-group size-picker"><legend class="field-label">Доступные размеры — отметьте нужные</legend><div class="size-options-admin">${sizeChoices.map(size=>`<label><input type="checkbox" name="sizes" value="${x(size)}" ${(data.sizes||[]).includes(size)?'checked':''}> ${x(size)}</label>`).join('')}</div></fieldset>
 <label class="field-group"><span class="field-label">Плашка на фото</span><input class="field" name="badge" maxlength="25" value="${x(data.badge)}"></label></div>
 <label class="field-group"><span class="field-label">Описание</span><textarea class="field" rows="3" name="description" maxlength="600">${x(data.description)}</textarea></label>
-<label class="field-group"><span class="field-label">Основное фото (HTTPS или путь docs/...)</span><input class="field" name="image" value="${x(image(data))}" placeholder="docs/atelier-coat.jpg"></label>
+<label class="field-group"><span class="field-label">Основное фото (HTTPS или путь docs/...)</span><input class="field" name="image" value="${x(image(data))}" placeholder="https://…"></label>
 <div class="field-group"><span class="field-label">Фотографии товара — можно выбрать несколько</span><label class="btn outline small file-label">＋ ДОБАВИТЬ ФОТО<input type="file" id="admin-images" accept="image/png,image/jpeg,image/webp" multiple></label><div class="field-hint">До 6 изображений, каждое до 8 МБ. Перетащите фото для изменения порядка; ↑ ↓ доступны на телефоне. «Главное» задаёт обложку карточки. Фото хранятся в этом браузере.</div><div id="admin-image-preview" class="admin-image-preview">${uploadedPreview()}</div></div>
 <label class="field-group"><span class="field-label">Видео товара — прямой URL MP4/WebM</span><input class="field" type="url" name="video" value="${x(data.video)}" placeholder="https://.../model.mp4"></label>
 <label class="small"><input type="checkbox" name="featured" ${data.featured?'checked':''}> Показывать в подборке на главной</label>
@@ -328,7 +376,7 @@ const s=seed();s.products=o.data.products.filter(p=>p&&typeof p.name==='string'&
  id:String(p.id).slice(0,80),name:String(p.name).slice(0,100),category:String(p.category||'Другое').slice(0,70),sku:String(p.sku||'').slice(0,80),brand:String(p.brand||'').slice(0,80),gender:String(p.gender||'').slice(0,20),sourceTable:Math.max(0,Number(p.sourceTable)||0),
  price:Math.max(0,Number(p.price)||0),compare:Math.max(0,Number(p.compare)||0),stock:Math.max(0,Math.floor(Number(p.stock)||0)),
  sizes:Array.isArray(p.sizes)?p.sizes.slice(0,20).map(v=>String(v).slice(0,20)):['ONE SIZE'],
- image:asURL(p.image)||'docs/atelier-coat.jpg',images:Array.isArray(p.images)?p.images.slice(0,6).map(asURL).filter(Boolean):[],video:asURL(p.video),badge:String(p.badge||'').slice(0,25),
+ image:asURL(p.image)||'',images:Array.isArray(p.images)?p.images.slice(0,6).map(asURL).filter(Boolean):[],video:asURL(p.video),badge:String(p.badge||'').slice(0,25),
  color:String(p.color||'').slice(0,80),material:String(p.material||'').slice(0,100),description:String(p.description||'').slice(0,600),featured:!!p.featured
 }));
 s.orders=o.data.orders.slice(0,5000).filter(p=>p&&Array.isArray(p.items)&&typeof p.id==='string');
@@ -338,6 +386,7 @@ s.coupons=Array.isArray(o.data.coupons)?o.data.coupons.filter(p=>p&&typeof p.cod
 if(o.data.profile&&typeof o.data.profile==='object'){for(const k of Object.keys(s.profile))s.profile[k]=String(o.data.profile[k]||'').slice(0,80);}
 if(o.data.settings&&typeof o.data.settings==='object'){for(const k of Object.keys(s.settings))s.settings[k]=String(o.data.settings[k]||'').slice(0,500);}
 if(['atelier','noir','malachite'].includes(o.data.theme))s.theme=o.data.theme;
+clearSamples(s.products);
 return s;
 }
 const resizeImage=(file,onDone)=>{const fr=new FileReader();fr.onerror=()=>notice('Не удалось открыть фото');fr.onload=()=>{const im=new Image();im.onload=()=>{const canvas=document.createElement('canvas'),ratio=Math.min(1,800/im.width,980/im.height);canvas.width=Math.max(1,Math.round(im.width*ratio));canvas.height=Math.max(1,Math.round(im.height*ratio));canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height);onDone(canvas.toDataURL('image/jpeg',.78))};im.src=fr.result};fr.readAsDataURL(file)};
@@ -348,10 +397,11 @@ if(act==='announcement-close'){el('announcement').remove();return;}
 if(act==='theme-popover'){el('theme-popover').hidden=!el('theme-popover').hidden;return;}
 if(act==='search-focus'){nav('catalog');setTimeout(()=>el('catalog-search')?.focus(),0);return;}
 if(act==='favorite'){db.favorites=db.favorites.includes(id)?db.favorites.filter(k=>k!==id):[...db.favorites,id];save();render();notice(db.favorites.includes(id)?'Добавлено в избранное':'Убрано из избранного');return;}
+if(act==='reset-filters'){resetFacets();Object.assign(view,{search:'',filter:'Все',sort:'featured',catalogPage:0});render();return;}
 if(act==='filter'){view.filter=val;view.catalogPage=0;render();return;}
 if(act==='catalog-page'){view.catalogPage=Math.max(0,view.catalogPage+Number(button.dataset.delta));const area=el('catalog-area');if(area)area.innerHTML=catalogArea(filteredProducts());return;}
 if(act==='admin-page'){view.adminPage=Math.max(0,view.adminPage+Number(button.dataset.delta));const rows=el('admin-product-rows');if(rows)rows.innerHTML=adminRows();const page=el('admin-pagination');if(page)page.innerHTML=adminPagination();return;}
-if(act==='media'){animatedMedia(button);return;}
+if(act==='media'){if(image(product(id)))animatedMedia(button);else productQuickView(id);return;}
 if(act==='quick-view'){productQuickView(id);return;}
 if(act==='quick-move'){quickViewMove(button.dataset.delta);return;}
 if(act==='card-photo'){const card=button.closest('.product-card'),p=product(id),src=gallery(p)[Number(button.dataset.index)];if(card&&src){card.querySelector('.product-media>img')?.setAttribute('src',src);card.querySelectorAll('.product-thumb').forEach((t,i)=>t.classList.toggle('active',i===Number(button.dataset.index)));}return;}
@@ -401,7 +451,15 @@ document.addEventListener('mouseout',e=>{
 const m=e.target.closest('.product-media');if(m&&m.querySelector('video')&&!m.contains(e.relatedTarget)){const v=m.querySelector('video');v.pause();v.classList.remove('is-ready');}
 });
 document.addEventListener('input',e=>{
-if(e.target.id==='catalog-search'){view.search=e.target.value;view.catalogPage=0;const area=el('catalog-area');if(area)area.innerHTML=catalogArea(filteredProducts());const count=el('item-count');if(count)count.textContent=filteredProducts().length+' товаров';}
+if(e.target.id==='catalog-search'||e.target.dataset.facet){
+ const t=e.target;
+ if(t.dataset.facet)facets[t.dataset.facet]=t.type==='checkbox'?t.checked:t.value;
+ else view.search=t.value;
+ view.catalogPage=0;
+ const matches=filteredProducts();
+ el('catalog-area').innerHTML=catalogArea(matches);
+ el('item-count').textContent='Найдено · '+matches.length;
+}
 if(e.target.id==='admin-search'){view.adminSearch=e.target.value;view.adminPage=0;const tbody=el('admin-product-rows');if(tbody)tbody.innerHTML=adminRows();const page=el('admin-pagination');if(page)page.innerHTML=adminPagination();}
 const slider=e.target;if(['face-x','face-y','face-scale'].includes(slider.id)){view[{'face-x':'faceX','face-y':'faceY','face-scale':'faceScale'}[slider.id]]=Number(slider.value);const st=el('studio-stage');if(st){st.style.setProperty('--face-x',view.faceX+'%');st.style.setProperty('--face-y',view.faceY+'%');st.style.setProperty('--face-scale',view.faceScale)}}
 });
@@ -433,9 +491,9 @@ save();render();notice('Ваши мерки сохранены на устрой
 }
 if(formId==='product-form'){
 const id=String(d.id||'');const exists=product(id);
-const mainImage=view.uploadedImages[0]||asURL(d.image)||'docs/atelier-coat.jpg';
-const productImages=[mainImage,...view.uploadedImages.filter(src=>src!==mainImage)].slice(0,6);
-const item={id:exists?.id||'ed-'+Date.now().toString(36)+'-'+rand().slice(0,4).toLowerCase(),name:String(d.name||'').trim().slice(0,100),category:String(d.category||'Другое').slice(0,70),price:Math.max(0,Number(d.price)||0),compare:Math.max(0,Number(d.compare)||0),stock:Math.max(0,Math.floor(Number(d.stock)||0)),
+const mainImage=view.uploadedImages[0]||asURL(d.image)||'';
+const productImages=[mainImage,...view.uploadedImages.filter(src=>src!==mainImage)].filter(Boolean).slice(0,6);
+const item={gender:d.gender||"",id:exists?.id||'ed-'+Date.now().toString(36)+'-'+rand().slice(0,4).toLowerCase(),name:String(d.name||'').trim().slice(0,100),category:String(d.category||'Другое').slice(0,70),price:Math.max(0,Number(d.price)||0),compare:Math.max(0,Number(d.compare)||0),stock:Math.max(0,Math.floor(Number(d.stock)||0)),
 sizes:(Array.isArray(d.sizes)?d.sizes:[d.sizes]).map(v=>String(v||'').trim()).filter(Boolean).slice(0,20),sku:String(d.sku||'').trim().slice(0,80),brand:String(d.brand||'').trim().slice(0,80),color:String(d.color||'').slice(0,80),material:String(d.material||'').slice(0,100),description:String(d.description||'').slice(0,600),image:mainImage,images:productImages,video:asURL(d.video),badge:String(d.badge||'').slice(0,25),featured:d.featured==='on'};
 if(!item.name){notice('Укажите название');return}
 if(exists)Object.assign(exists,item);else db.products.unshift(item);

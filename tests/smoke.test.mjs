@@ -25,12 +25,27 @@ try{
  assert.equal(win.edelneraInventory.filter(p=>p.gender==='Женский').length,386,'women assortment count');
  assert.equal(win.edelneraInventory.filter(p=>p.gender==='Мужской').length,1012,'men assortment count');
  assert.equal(doc.querySelectorAll('.product-card').length,24,'catalog is paginated for large inventory');
- click('.product-media');
- assert.ok(doc.querySelector('.product-media').classList.contains('is-playing'),'tap motion');
- click('.product-zoom');
- assert.ok(doc.querySelector('.quick-view-modal'),'enlarged product gallery opens');
- assert.ok(doc.querySelector('#quick-photo'),'large product photo is visible');
- click('[data-action="modal-close"]');
+ assert.equal(doc.querySelectorAll('.product-media img').length,0);
+ function input(selector,value){
+  const field=doc.querySelector(selector);
+  field.value=value;
+  field.dispatchEvent(new win.Event('input',{bubbles:true}));
+ }
+ route('catalog?gender=men');
+ assert.match(doc.querySelector('#item-count').textContent,/1012/);
+ assert.equal(doc.querySelector('[data-value="Юбки"]'),null);
+ input('[data-facet=max]','1');
+ route('catalog?gender=women');
+ assert.match(doc.querySelector('#item-count').textContent,/386/);
+ assert.ok(doc.querySelector('[data-value="Юбки"]'));
+ input('[data-facet=brand]','VANILIA');
+ input('[data-facet=size]','36');
+ input('#catalog-search','vanilia 000034/1588');
+ assert.equal(doc.querySelectorAll('.product-card').length,1);
+ input('[data-facet=max]','13899');
+ assert.equal(doc.querySelectorAll('.product-card').length,0);
+ click('[data-action=reset-filters]');
+ assert.equal(doc.querySelectorAll('.product-card').length,24);
  click('[data-theme-pick="malachite"]');
  assert.equal(doc.body.dataset.theme,'malachite','theme switch');
  route('catalog');
@@ -81,6 +96,6 @@ try{
  assert.ok(fs.existsSync('docs/atelier-coat.jpg'),'product photo');
  assert.ok(fs.existsSync('assets/app.css'),'styles');
  assert.deepEqual(errors,[],'jsdom errors');
- console.log('PASS: home, catalogue, tap animation, three-theme support, filters, favorites, detail, sizes, cart, checkout, local orders, admin CRUD, order editor, promotions, CMS, JSON tools, profile, studio, project');
+ console.log('PASS: home, catalogue, gender collections, three-theme support, filters, favorites, detail, sizes, cart, checkout, local orders, admin CRUD, order editor, promotions, CMS, JSON tools, profile, studio, project');
 }finally{dom.window.close();}
 })();
