@@ -29,4 +29,4 @@ Use Node.js 22 or later. Run `npm ci`. Connect a private Vercel Blob store to th
 
 ## Checks
 
-Run `npm install --no-save jsdom@26 playwright@1.56.1` and `npx playwright install chromium`. Then run `node tests/books.test.cjs`, `node tests/smoke.test.mjs` and `node tests/visual.test.mjs`. The browser test launches an isolated loopback fixture with in-memory storage and a random test key. It never uses live data.
+Run `node tests/install.test.cjs` to validate app icons, offline assets and subdirectory paths. Run `npm install --no-save jsdom@26 playwright@1.56.1` and `npx playwright install chromium`. Then run `node tests/books.test.cjs`, `node tests/smoke.test.mjs` and `node tests/visual.test.mjs`. The browser test launches an isolated loopback fixture with in-memory storage and a random test key. It never uses live data.
