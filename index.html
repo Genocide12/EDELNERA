@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="assets/app.css">
   <script src="assets/base.js" defer></script>
   <script src="assets/imported-catalog.js" defer></script>
+  <script src="assets/books.js" defer></script>
   <script src="assets/app.js" defer></script>
 </head>
 <body data-theme="atelier">
@@ -38,7 +39,7 @@
       </div>
     </div>
     <div class="mobile-nav" id="mobile-nav" hidden>
-      <a href="#/">Главная</a><a href="#/catalog?gender=women">Женское</a><a href="#/catalog?gender=men">Мужское</a><a href="#/catalog">Каталог</a><a href="#/favorites">Избранное</a><a href="#/admin">Вход владельца</a>
+      <a href="#/">Главная</a><a href="#/catalog?gender=women">Женское</a><a href="#/catalog?gender=men">Мужское</a><a href="#/catalog">Каталог</a><a href="#/favorites">Избранное</a><a data-demo-entry href="?demo=1#/admin">Войти в админ-панель</a><a data-owner-entry href="#/admin">Вход владельца</a>
     </div>
     <div class="theme-popover" id="theme-popover" hidden role="group" aria-label="Вариант оформления">
       <div class="popover-title">DESIGN DIRECTIONS</div>
@@ -48,6 +49,11 @@
     </div>
   </header>
 
+  <aside id="demo-notice" hidden>
+    <strong>Демо-режим</strong>
+    <span>Изменения исчезнут после обновления или закрытия страницы.</span>
+    <a href="./">Выйти из демо</a>
+  </aside>
   <main id="app" tabindex="-1"><div class="loading-state">EDELNERA <span>—</span> EDITION 2027</div></main>
 
   <footer class="footer" id="footer">
@@ -60,7 +66,7 @@
       <div class="footer-links">
         <div><strong>МАГАЗИН</strong><a href="#/catalog">Коллекция</a><a href="#/favorites">Избранное</a><a href="#/cart">Корзина</a></div>
         <div><strong>КОЛЛЕКЦИИ</strong><a href="#/catalog?gender=women">Женское</a><a href="#/catalog?gender=men">Мужское</a></div>
-        <div><strong>ПРОЕКТ</strong><a href="#/admin">Вход владельца</a><a href="https://github.com/Genocide12/EDELNERA/releases" target="_blank" rel="noopener noreferrer">Версии на GitHub ↗</a></div>
+        <div><strong>ПРОЕКТ</strong><a data-demo-entry href="?demo=1#/admin">Войти в админ-панель</a><a data-owner-entry href="#/admin">Вход владельца</a><a href="https://github.com/Genocide12/EDELNERA/releases" target="_blank" rel="noopener noreferrer">Версии на GitHub ↗</a></div>
       </div>
     </div>
     <div class="footer-bottom"><span>© 2026 EDELNERA · INTERACTIVE CONCEPT</span><span>НЕ ПРИНИМАЕТ РЕАЛЬНУЮ ОПЛАТУ · DEMO</span></div>

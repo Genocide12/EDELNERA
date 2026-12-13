@@ -320,3 +320,7 @@ body .product-card:nth-child(n) .swatch,.detail-photo .swatch{color:var(--ink);b
 .office .admin-top .btn{font-size:12px}
 .owner-box{margin:50px 16px}
 }
+#demo-notice:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 18px;padding:12px 18px;background:#fff2da;color:#5a390d;font-size:13px;text-align:center}
+#demo-notice a{text-decoration:underline;text-underline-offset:3px;font-weight:600}
+[data-demo-entry]{font-weight:600}
+.owner-box .btn{width:100%;text-align:center}

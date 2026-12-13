@@ -29,7 +29,9 @@ function clearSamples(products){
  }
 }
 clearSamples(inventory);
-let db=load();
+// Keep the workspace fixed for the full lifetime of this document.
+const demo=new URLSearchParams(location.search).get('demo')==='1';
+let db=demo?seed():load();
 clearSamples(db.products);
 const facets={};
 const resetFacets=()=>Object.assign(facets,{brand:'',size:'',min:'',max:'',stock:false,sale:false});
@@ -38,7 +40,7 @@ const view={route:'home',filter:'Все',sort:'featured',search:'',selectedSize:
 const el=id=>document.getElementById(id);
 const product=id=>db.products.find(p=>p.id===id);
 const categories=()=>['Все',...new Set(db.products.map(p=>p.category).filter(Boolean))];
-const save=()=>{try{localStorage.setItem(STORAGE,JSON.stringify({cart:db.cart,favorites:db.favorites,orders:db.orders,theme:db.theme}));return true}catch(e){notice('Мало места в хранилище браузера. Экспортируйте данные.');return false}};
+const save=()=>{if(demo)return true;try{localStorage.setItem(STORAGE,JSON.stringify({cart:db.cart,favorites:db.favorites,orders:db.orders,theme:db.theme}));return true}catch(e){notice('Мало места в хранилище браузера. Экспортируйте данные.');return false}};
 let toastTimer;
 function notice(text){const t=el('toast');t.textContent=text;t.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('visible'),3400)}
 const rand=()=>Math.random().toString(36).slice(2,9).toUpperCase();
@@ -211,7 +213,24 @@ function applyCatalog(data){
  db.settings={...source.settings,...data.settings};
  db.coupons=data.coupons;
 }
+// The demo never reads the owner session, including in an authenticated browser.
+const sandbox=demo?window.demoBooks.fresh():null;
+function startDemo(){
+ const date=today();
+ const post=(kind,amount,qty,id,note)=>window.demoBooks.update(sandbox,{op:'post',kind,date,amount,qty,id,note});
+ post('fund',2500000,0,'','Пример взноса');
+ post('opening',1100000,0,'coat-atelier','Начальный остаток');
+ post('sale',2490000,1,'coat-atelier','Пример продажи');
+ post('expense',125000,0,'','Упаковка');
+ el('demo-notice').hidden=false;
+ document.querySelectorAll('[data-demo-entry]').forEach(a=>{a.href='#/admin';a.textContent='Демо-панель'});
+ document.querySelectorAll('[data-owner-entry]').forEach(a=>{a.href=location.pathname+'#/admin'});
+ // A back/forward cache restore must not resurrect discarded edits.
+ window.addEventListener('pageshow',event=>{if(event.persisted)location.reload()});
+ accept(window.demoBooks.snapshot(sandbox,true));
+}
 async function request(payload,owner=false){
+ if(demo)throw Error('Доступ к серверу в демо отключён');
  const r=await fetch('/api/store'+(owner?'?owner=1':''),payload?{method:'POST',headers:{'Content-Type':'application/json','X-Edelnera':'1'},body:JSON.stringify(payload)}:{cache:'no-store'});
  if(r.status===413)throw Error('База или файл слишком велики. Используйте ссылки на фото.');
  const data=await r.json();
@@ -234,6 +253,13 @@ async function send(payload){
  if(busy)return;
  busy=true;document.body.classList.add('saving');
  try{
+  if(demo){
+   if(payload.op==='logout'){location.replace('./');return}
+   window.demoBooks.update(sandbox,payload);
+   accept(window.demoBooks.snapshot(sandbox,true));
+   notice('Изменения применены только в демо');
+   return;
+  }
   const data=await request({...payload,revision:books?.revision});
   if(payload.op==='logout'){lock();return}
   if(payload.op==='login'){
@@ -244,9 +270,12 @@ async function send(payload){
  finally{busy=false;document.body.classList.remove('saving')}
 }
 function login(){
- return `<section class="owner-box panel"><div class="kicker">EDELNERA</div><h1>Вход владельца</h1>
+ return `<section class="owner-box panel"><div class="kicker">EDELNERA</div><h1>Админ-панель</h1>
+ <a class="btn" href="?demo=1#/admin">Войти в демо без кода</a>
+ <p class="small muted">В демо можно менять товары и проводить операции. После закрытия страницы изменения сбросятся.</p>
+ <strong>Вход владельца</strong>
  ${githubPages?'<a class="btn" href="https://edelnera.vercel.app/#/admin">Открыть кабинет на Vercel</a>':`<form id="owner-login">
- <label>Ключ владельца<input class="field" name="key" type="password" autocomplete="current-password" required></label>
+ <label>Ключ владельца<input class="field" name="key" type="password" autocomplete="current-password"></label>
  <button class="btn">Войти</button></form><p class="muted small">Сеанс действует один час.</p>`}</section>`;
 }
 const table=(heads,rows)=>`<div class="table-wrap"><table class="admin-table"><thead><tr>${heads.map(v=>`<th>${v}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${heads.length}">За этот период операций нет</td></tr>`}</tbody></table></div>`;
@@ -371,9 +400,9 @@ function admin(){
 }
 return `<section class="container office"><div class="admin-shell"><aside class="admin-sidebar">
  <div class="kicker">EDELNERA · УЧЁТ</div>${menu.map(([id,label])=>`<button data-admin-tab="${id}" class="${id===view.adminTab?'active':''}">${label}</button>`).join('')}
- <button data-action="logout">Выйти</button></aside>
+ <button data-action="logout">${demo?'Выйти из демо':'Выйти'}</button></aside>
  <div class="admin-main"><div class="admin-top"><h1>${title}</h1><button class="btn" data-action="funds">+ Денежная операция</button></div>
- ${content}<p class="small muted">Управленческий учёт · RUB · Vercel Blob. Демо-заказы не меняют остатки и выручку.</p></div></div></section>`;
+ ${content}<p class="small muted">Управленческий учёт · RUB · ${demo?'Учебные данные':'Vercel Blob'}. Демо-заказы не меняют остатки и выручку.</p></div></div></section>`;
 }
 function adminMatches(){
  return db.products.filter(p=>({all:true,missing:p.stock&&books.values[p.id]==null,low:p.stock>0&&p.stock<=2,empty:p.stock===0,valued:books.values[p.id]!=null})[report.filter]&&
@@ -561,7 +590,10 @@ document.addEventListener('submit',e=>{
 const f=e.target,formId=f.getAttribute('id');if(!['coupon-form','checkout-form','owner-login','operation','period','product-form','promo-form','settings-form'].includes(formId))return;e.preventDefault();
 const formData=new FormData(f),d=Object.fromEntries(formData);if(formId==='product-form')d.sizes=formData.getAll('sizes');
 
-if(formId==='owner-login'){send({op:'login',key:d.key.trim()});return}
+if(formId==='owner-login'){
+ if(!d.key.trim()){location.assign('?demo=1#/admin');return}
+ send({op:'login',key:d.key.trim()});return;
+}
 if(formId==='period'){
  if(d.to&&d.from&&d.to<d.from)return notice('Проверьте границы периода');
  report.from=d.from;report.to=d.to;render();return;
@@ -598,9 +630,9 @@ if(formId==='promo-form'){
 if(formId==='settings-form'){send({op:'settings',settings:d});return}
 });
 window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0,behavior:'instant'});});
-savedTheme();render();
+if(demo)startDemo();else render();
 
-if(!githubPages&&typeof fetch==='function'){
+if(!demo&&!githubPages&&typeof fetch==='function'){
  const adminStart=view.route==='admin';
  request(null,adminStart).then(data=>{
   if(books||busy)return;
