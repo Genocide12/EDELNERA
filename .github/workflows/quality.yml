@@ -17,4 +17,4 @@ jobs:
       - name: Install test runner
         run: npm install --no-save --no-audit --no-fund jsdom@26
       - name: Verify interactive catalogue and navigation
-        run: node tests/smoke.test.mjs
+        run: node tests/smoke.test.mjs && node tests/books.test.cjs

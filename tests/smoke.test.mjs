@@ -12,6 +12,7 @@ const dom=new JSDOM(html,{url:'https://genocide12.github.io/EDELNERA/',runScript
 const win=dom.window;
 win.scrollTo=()=>{};win.matchMedia=()=>({matches:false,addEventListener(){},removeEventListener(){}});
 win.confirm=()=>true;
+win.eval(fs.readFileSync('assets/base.js','utf8').replace('const baseProducts','var baseProducts'));
 win.eval(inventory);
 win.eval(app);
 const doc=win.document;
@@ -64,38 +65,19 @@ try{
  const form=doc.querySelector('#checkout-form');
  form.querySelector('[name="customer"]').value='Test user';
  form.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true}));
- assert.ok(doc.querySelector('.order'),'demo order in profile');
+ assert.ok(doc.querySelector('.order'),'demo receipt');
+ for(const name of ['profile','studio']){
+  route(name);
+  assert.equal(doc.querySelector('#face-file,#studio-stage,#profile-form'),null);
+  assert.equal(doc.querySelector('[href="#/'+name+'"]'),null);
+ }
  route('admin');
- assert.ok(doc.querySelector('.admin-shell'),'admin layout');
- click('[data-admin-tab="products"]');
- assert.equal(doc.querySelectorAll('.admin-table tbody tr').length,50,'admin product list is paginated');
- assert.ok(doc.querySelector('#admin-pagination'),'admin inventory pagination');
- click('[data-action="product-new"]');
- assert.ok(doc.querySelector('#product-form'),'editor form');
- assert.equal(doc.querySelector('#admin-images').multiple,true,'admin supports multiple photo uploads');
- assert.ok(doc.querySelector('[name="sku"]'),'admin can edit SKU');
- assert.ok(doc.querySelectorAll('#product-form input[type="checkbox"][name="sizes"]').length>=10,'sizes are selected from checkbox options');
- const pf=doc.querySelector('#product-form');pf.querySelector('[name="name"]').value='Test item';pf.querySelector('[name="category"]').value='Тест';pf.querySelector('[name="price"]').value='2200';
- pf.dispatchEvent(new win.Event('submit',{bubbles:true,cancelable:true}));
- assert.ok(doc.querySelector('#admin-product-rows').textContent.includes('Test item'),'create product');
- click('[data-admin-tab="orders"]');
- assert.ok(doc.querySelector('[data-order-status]'),'order management');
- click('[data-admin-tab="promos"]');
- assert.ok(doc.querySelector('#promo-form'),'promotion editor');
- click('[data-admin-tab="content"]');
- assert.ok(doc.querySelector('#settings-form'),'content editor');
- click('[data-admin-tab="data"]');
- assert.ok(doc.querySelector('[data-action="export-json"]'),'JSON export');
- route('profile');
- assert.ok(doc.querySelector('#face-file'),'portrait input');
- route('studio');
- assert.ok(doc.querySelector('#studio-stage'),'style preview');
- route('project');
- assert.ok(doc.querySelector('#master-prompt')?.textContent?.length>500,'copyable project prompt');
+ assert.equal(doc.querySelector('.admin-shell'),null);
+ assert.ok(doc.querySelector('.owner-box'));
  assert.ok(fs.existsSync('docs/hero.jpg'),'hero image');
  assert.ok(fs.existsSync('docs/atelier-coat.jpg'),'product photo');
  assert.ok(fs.existsSync('assets/app.css'),'styles');
  assert.deepEqual(errors,[],'jsdom errors');
- console.log('PASS: home, catalogue, gender collections, three-theme support, filters, favorites, detail, sizes, cart, checkout, local orders, admin CRUD, order editor, promotions, CMS, JSON tools, profile, studio, project');
+ console.log('PASS: home, catalogue, gender collections, three-theme support, filters, favorites, detail, sizes, cart, checkout, receipt, private owner gate');
 }finally{dom.window.close();}
 })();

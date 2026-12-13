@@ -1,23 +1,25 @@
 (function edelneraApp(){
 'use strict';
-const STORAGE='edelnera:atelier-v3', PORTRAIT_MAX=8*1024*1024;
-const money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:0}).format(Number(n)||0)+' ₽';
+const STORAGE='edelnera:atelier-v3', PHOTO_MAX=8*1024*1024;
+const money=n=>new Intl.NumberFormat('ru-RU',{maximumFractionDigits:2}).format(Number(n)||0)+' ₽';
 const x=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const asURL=v=>{let u=String(v||'').trim();return /^(https:\/\/|docs\/|assets\/|data:image\/(png|jpeg|webp);base64,|blob:)/i.test(u)?u:'';};
 const image=p=>asURL(p?.image)||asURL(p?.images?.[0])||'';
-const baseProducts=[
-{id:'coat-atelier',name:'Atelier Wool Coat',category:'Пальто',price:24900,compare:28900,stock:8,sizes:['XS','S','M','L'],image:'',video:'',badge:'NEW EDITION',color:'Тёплый песок',material:'Шерсть / эластан',description:'Продуманный силуэт и мягкая линия плеча. Пальто, которое выбирает вас, а не наоборот.',featured:true},
-{id:'dress-muse',name:'Muse Evening Dress',category:'Платья',price:18700,compare:0,stock:12,sizes:['XS','S','M','L','XL'],image:'',video:'',badge:'EDITOR’S PICK',color:'Натуральный',material:'Вискоза / шёлк',description:'Лёгкая пластика ткани и чистая архитектура линий. Для важных моментов без лишних слов.',featured:true},
-{id:'bag-elan',name:'Élan Signature Bag',category:'Аксессуары',price:13200,compare:0,stock:6,sizes:['ONE SIZE'],image:'',video:'',badge:'LIMITED',color:'Карамель',material:'Экокожа',description:'Выразительная форма и тактильные детали. Минимум визуального шума.',featured:true},
-{id:'suit-line',name:'Line Tailored Suit',category:'Костюмы',price:32900,compare:36900,stock:4,sizes:['S','M','L','XL'],image:'',video:'',badge:'ATELIER',color:'Графит',material:'Шерсть / вискоза',description:'Строгий характер современной классики. Гармония структуры и движения.',featured:true},
-{id:'coat-heritage',name:'Heritage Trench',category:'Пальто',price:21900,compare:0,stock:9,sizes:['S','M','L','XL'],image:'',video:'',badge:'',color:'Песочный',material:'Хлопок / полиэстер',description:'Лаконичная форма, для города и путешествий.',featured:false},
-{id:'dress-noire',name:'Noire Midi Dress',category:'Платья',price:16400,compare:19800,stock:5,sizes:['XS','S','M','L'],image:'',video:'',badge:'SELECTED',color:'Чёрный',material:'Вискоза',description:'Чистая линия и элегантный силуэт.',featured:false},
-{id:'bag-classic',name:'EDELNERA Small Tote',category:'Аксессуары',price:9800,compare:0,stock:13,sizes:['ONE SIZE'],image:'',video:'',badge:'',color:'Шоколад',material:'Экокожа',description:'Всё необходимое, без ничего лишнего.',featured:false},
-{id:'suit-studio',name:'Studio Blazer',category:'Костюмы',price:15400,compare:0,stock:7,sizes:['XS','S','M','L','XL'],image:'',video:'',badge:'',color:'Тёмно-зелёный',material:'Твил',description:'Пластичная посадка, выразительные детали.',featured:false}
-];
 const inventory=Array.isArray(window.edelneraInventory)?window.edelneraInventory:[];
-const seed=()=>({products:[...JSON.parse(JSON.stringify(baseProducts)),...inventory],cart:[],favorites:[],orders:[],coupons:[{code:'WELCOME10',discount:10,active:true}],profile:{height:'',chest:'',waist:'',hips:'',shoulders:'',name:''},settings:{season:'AUTUMN / WINTER 2026—27',heroTitle:'Искусство\nбыть собой.',heroSubtitle:'Современная элегантность, созданная вокруг вашей индивидуальности.',heroVideo:'',announcement:'THE EDELNERA EDITION',inventoryImported:true},theme:'atelier'});
-function load(){try{const raw=localStorage.getItem(STORAGE);if(!raw)return seed();const a=JSON.parse(raw);const s=seed();if(a&&typeof a==='object'){for(const key of ['products','cart','favorites','orders','coupons'])if(Array.isArray(a[key]))s[key]=a[key];if(a.profile&&typeof a.profile==='object')s.profile={...s.profile,...a.profile};if(a.settings&&typeof a.settings==='object')s.settings={...s.settings,...a.settings};if(Array.isArray(a.products)&&!a.settings?.inventoryImported){const seen=new Set(a.products.map(p=>String(p.id)));s.products=[...a.products,...inventory.filter(p=>!seen.has(String(p.id)))];s.settings.inventoryImported=true;}if(['atelier','noir','malachite'].includes(a.theme))s.theme=a.theme;}return s}catch(e){return seed()}}
+const seed=()=>({products:[...JSON.parse(JSON.stringify(baseProducts)),...inventory],cart:[],favorites:[],orders:[],coupons:[{code:'WELCOME10',discount:10,active:true}],settings:{season:'AUTUMN / WINTER 2026—27',heroTitle:'Искусство\nбыть собой.',heroSubtitle:'Современная элегантность, созданная вокруг вашей индивидуальности.',heroVideo:'',announcement:'THE EDELNERA EDITION',inventoryImported:true},theme:'atelier'});
+
+function load(){
+ const out=seed();
+ try{
+  const a=JSON.parse(localStorage.getItem(STORAGE));
+  if(a){
+   if(a.profile){delete a.profile;localStorage.setItem(STORAGE,JSON.stringify(a))}
+   for(const k of ['cart','favorites','orders'])if(Array.isArray(a[k]))out[k]=a[k];
+   if(['atelier','noir','malachite'].includes(a.theme))out.theme=a.theme;
+  }
+ }catch{}
+ return out;
+}
 // Retire the demo shots in saved catalogues too, keeping user uploads.
 function clearSamples(products){
  const sample=src=>/^docs\/atelier-(coat|bag|dress|suit)\.jpg$/.test(src);
@@ -32,11 +34,11 @@ clearSamples(db.products);
 const facets={};
 const resetFacets=()=>Object.assign(facets,{brand:'',size:'',min:'',max:'',stock:false,sale:false});
 resetFacets();
-const view={route:'home',filter:'Все',sort:'featured',search:'',selectedSize:'M',adminTab:'dashboard',editId:null,pick:db.products[0]?.id,face:null,faceX:40,faceY:10,faceScale:1,motion:false,uploadedImages:[],quickIndex:0,quickId:null,catalogPage:0,adminPage:0,appliedPromo:'',orderDone:null,adminSearch:'',videoPreview:null};
+const view={route:'home',filter:'Все',sort:'featured',search:'',selectedSize:'M',adminTab:'dashboard',editId:null,uploadedImages:[],quickIndex:0,quickId:null,catalogPage:0,adminPage:0,appliedPromo:'',orderDone:null,adminSearch:'',videoPreview:null};
 const el=id=>document.getElementById(id);
 const product=id=>db.products.find(p=>p.id===id);
 const categories=()=>['Все',...new Set(db.products.map(p=>p.category).filter(Boolean))];
-const save=()=>{try{localStorage.setItem(STORAGE,JSON.stringify(db));return true}catch(e){notice('Мало места в хранилище браузера. Экспортируйте данные.');return false}};
+const save=()=>{try{localStorage.setItem(STORAGE,JSON.stringify({cart:db.cart,favorites:db.favorites,orders:db.orders,theme:db.theme}));return true}catch(e){notice('Мало места в хранилище браузера. Экспортируйте данные.');return false}};
 let toastTimer;
 function notice(text){const t=el('toast');t.textContent=text;t.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('visible'),3400)}
 const rand=()=>Math.random().toString(36).slice(2,9).toUpperCase();
@@ -90,7 +92,7 @@ ${cards(db.products.filter(p=>p.featured).slice(0,4))}
 </section>
 <section class="editor-note container">
 <div><small>${x(db.settings.season)}</small><h2>${x(db.settings.heroTitle)}</h2></div>
-<div><p>${x(db.settings.heroSubtitle)}</p><a class="link-under" href="#/profile">Мои мерки</a></div>
+<div><p>${x(db.settings.heroSubtitle)}</p></div>
 ${film?`<video controls muted playsinline preload="none" src="${x(film)}"></video>`:''}
 </section>`;
 }
@@ -144,23 +146,16 @@ function detail(id){
 const p=product(id);if(!p)return empty('Товар не найден','Эта модель отсутствует в текущем каталоге.');
 const sizes=Array.isArray(p.sizes)&&p.sizes.length?p.sizes:['ONE SIZE'];
 if(!sizes.includes(view.selectedSize))view.selectedSize=sizes[0];
-const rec=recommend(p);
 return `<div class="container"><div class="breadcrumb"><a href="#/">Главная</a> / <a href="#/catalog">Коллекция</a> / ${x(p.category)}</div>
 <div class="detail-grid"><div class="detail-photo" data-action="quick-view" data-id="${x(p.id)}" role="button" tabindex="0" aria-label="Карточка товара">${imgTag(p)}${asURL(p.video)?`<button class="btn small" type="button" data-action="product-video" data-id="${x(p.id)}" style="position:relative;bottom:56px;left:20px">▶ Посмотреть видео модели</button>`:''}<span class="detail-zoom-hint">${image(p)?'ОТКРЫТЬ ФОТОГАЛЕРЕЮ ↗':'ФОТО СКОРО'}</span></div>
 <div class="detail-side"><div class="kicker">${x(p.brand||p.category)}${p.sku?` / ${x(p.sku)}`:' / EDELNERA EDITION'}</div><h1>${x(p.name)}</h1><div class="detail-price">${money(p.price)} ${p.compare>p.price?`<span class="strike">${money(p.compare)}</span>`:''}</div>
 <p class="muted">${x(p.description)}</p><div class="info-table"><div><span>Материал</span><strong>${x(p.material)}</strong></div><div><span>Цвет</span><strong>${x(p.color)}</strong></div><div><span>На складе</span><strong>${Math.max(0,Number(p.stock)||0)} шт. (демо)</strong></div></div>
-<div class="spread"><strong class="small">ВЫБЕРИТЕ РАЗМЕР</strong><a class="tiny muted" href="#/profile">Мои мерки</a></div><div class="size-row">${sizes.map(size=>`<button class="size-pill ${view.selectedSize===size?'selected':''}" data-action="size" data-value="${x(size)}">${x(size)}</button>`).join('')}</div>
-${rec?`<div class="notice"><strong>Ориентир по вашим меркам:</strong> ${x(rec)}. Проверьте таблицу конкретного производителя: это демонстрационный расчёт.</div>`:''}
+<div class="spread"><strong class="small">ВЫБЕРИТЕ РАЗМЕР</strong></div><div class="size-row">${sizes.map(size=>`<button class="size-pill ${view.selectedSize===size?'selected':''}" data-action="size" data-value="${x(size)}">${x(size)}</button>`).join('')}</div>
 <div class="detail-actions"><button class="btn" data-action="add" data-id="${x(p.id)}" ${p.stock<=0?'disabled':''}>ДОБАВИТЬ В КОРЗИНУ ↗</button><button class="btn outline" data-action="favorite" data-id="${x(p.id)}">${iconHeart(db.favorites.includes(p.id))} Сохранить</button></div>
-<div class="spread"><a class="link-under" href="#/studio?item=${encodeURIComponent(p.id)}">Примерить образ ↗</a><button class="btn ghost small" data-action="share-product" data-id="${x(p.id)}">Поделиться ↗</button></div>
+<div class="spread"><button class="btn ghost small" data-action="share-product" data-id="${x(p.id)}">Поделиться ↗</button></div>
 <div class="notice">Это демонстрационная коллекция. Характеристики, наличие, цены и изображения — примеры. Реальные покупки отключены.</div>
 </div></div>
 <div class="section"><div class="spread" style="margin-bottom:27px"><h2>Возможно, вам понравится.</h2><a class="link-under" href="#/catalog">Каталог ↗</a></div>${cards(db.products.filter(q=>q.id!==p.id).slice(0,4))}</div></div>`;
-}
-function recommend(p){
-if(p.sizes?.includes('ONE SIZE'))return '';
-const bust=Number(db.profile.chest);if(!bust)return '';
-return bust<84?'XS':bust<92?'S':bust<100?'M':bust<110?'L':'XL';
 }
 function favorites(){
 const arr=db.products.filter(p=>db.favorites.includes(p.id));
@@ -187,63 +182,174 @@ return pageHeader('CHECKOUT / DEMO','Оформление.','Вы увидите
 <div class="field-group"><label class="field-label">Получение</label><select class="field" name="delivery"><option>Курьер (демо)</option><option>Самовывоз (демо)</option></select></div>
 <div class="field-group"><label class="field-label">Комментарий (необязательно)</label><textarea class="field" name="note" rows="3" maxlength="250" placeholder="Комментарий к демо-заказу"></textarea></div>
 <label class="small"><input type="checkbox" name="agree" required> Я понимаю, что это демонстрация без оплаты и доставки.</label><br><button class="btn" type="submit" style="margin-top:24px">СОЗДАТЬ ДЕМО-ЗАКАЗ →</button></form>
-<div class="panel cart-summary"><div class="kicker">ORDER PREVIEW</div><h3 class="serif" style="font-size:2rem">Ваш заказ</h3>${db.cart.map(l=>`<div class="summary-row"><span>${x(product(l.id)?.name||'Товар')} · ${l.qty} шт.</span><strong>${money((product(l.id)?.price||0)*l.qty)}</strong></div>`).join('')}<div class="summary-row" style="border-top:1px solid var(--line);padding-top:18px;font-size:1.15rem"><span>Итого</span><strong>${money(discounted())}</strong></div><p class="file-note">После подтверждения заказ появится в вашем профиле и локальной панели администратора.</p></div></div></section>`;
+<div class="panel cart-summary"><div class="kicker">ORDER PREVIEW</div><h3 class="serif" style="font-size:2rem">Ваш заказ</h3>${db.cart.map(l=>`<div class="summary-row"><span>${x(product(l.id)?.name||'Товар')} · ${l.qty} шт.</span><strong>${money((product(l.id)?.price||0)*l.qty)}</strong></div>`).join('')}<div class="summary-row" style="border-top:1px solid var(--line);padding-top:18px;font-size:1.15rem"><span>Итого</span><strong>${money(discounted())}</strong></div><p class="file-note">После подтверждения заказ появится в истории демо-заказов этого браузера.</p></div></div></section>`;
 }
 function ordersMarkup(orders,admin=false){
 if(!orders.length)return `<div class="notice">Пока нет демонстрационных заказов. Добавьте товар в корзину и оформите тестовый заказ.</div>`;
 return orders.map(o=>`<div class="order"><div class="order-meta"><div><div class="kicker">${x(o.id)}</div><div class="muted tiny" style="margin-top:7px">${x(new Date(o.date).toLocaleString('ru-RU'))}</div></div><span class="status">● ${x(o.status)}</span><strong>${money(o.total)}</strong></div>
-<div class="order-items">${o.items.map(it=>`${x(it.name)} · ${x(it.size)} · ${it.qty} шт.`).join('<br>')}</div>
+<div class="order-items">${o.items.map(it=>`${x(it.name)} · ${x(it.size)} · ${x(it.qty)} шт.`).join('<br>')}</div>
 ${admin?`<div class="spread" style="margin-top:16px"><span class="tiny muted">${x(o.customer)} · ${x(o.delivery)}</span><label class="tiny">СТАТУС <select class="field" data-order-status="${x(o.id)}" style="margin-left:9px;width:auto"><option ${o.status==='Новый'?'selected':''}>Новый</option><option ${o.status==='Собирается'?'selected':''}>Собирается</option><option ${o.status==='Отправлен'?'selected':''}>Отправлен</option><option ${o.status==='Завершён'?'selected':''}>Завершён</option><option ${o.status==='Отменён'?'selected':''}>Отменён</option></select></label></div>`:''}
 </div>`).join('');
 }
-function profile(){
-const p=db.profile;
-return pageHeader('YOUR MEASUREMENTS','Мой силуэт.','Сохраните размеры и загрузите только фото лица. Фото не отправляется на сервер и исчезает после обновления страницы.')+
-`<section class="container"><div class="profile-grid">
-<div class="panel"><div class="kicker">01 / FACE PORTRAIT</div><h3 class="serif" style="font-size:2rem;margin:17px 0">Ваше лицо.</h3>
-<div class="upload-tile" id="portrait-preview">${view.face?`<img src="${x(view.face)}" alt="Фото лица">`:'<div><div class="placeholder">◎</div><p class="small muted">Только портрет лица<br>JPG, PNG, WebP · до 8 МБ</p></div>'}
-<div class="upload-tools"><label class="btn small file-label">Загрузить фото<input type="file" id="face-file" accept="image/jpeg,image/png,image/webp"></label><button class="btn outline small" data-action="clear-face">Очистить</button></div></div>
-<p class="file-note">Фотография доступна только в этой вкладке и не включается в экспорт JSON. Для настоящей AI-примерки потребуется отдельный сервис и ваше согласие на обработку.</p></div>
-<div class="panel"><div class="kicker">02 / BODY PROFILE</div><h3 class="serif" style="font-size:2rem;margin:17px 0">Ваши мерки.</h3>
-<form id="profile-form"><div class="grid-two">${[['height','Рост, см',165],['chest','Грудь, см',92],['waist','Талия, см',76],['hips','Бёдра, см',96],['shoulders','Плечи, см',44]].map(([id,label,example])=>`<div class="field-group"><label class="field-label">${label}<input class="field" type="number" name="${id}" min="20" max="250" step="0.5" value="${x(p[id])}" placeholder="${example}"></label></div>`).join('')}</div>
-<div class="field-group"><label class="field-label">Имя профиля (необязательно)<input class="field" name="name" maxlength="60" value="${x(p.name)}" placeholder="Мой образ"></label></div>
-<button class="btn" type="submit">СОХРАНИТЬ МЕРКИ</button><button class="btn ghost" type="button" data-action="clear-profile">Очистить</button></form>
-<div class="notice">${p.chest?`Ориентировочный размер по груди: <b>${recommend({sizes:['XS','S','M','L']})}</b>.`:'Введите обхват груди для предварительной рекомендации размера.'} Это не гарантирует посадку. Нужна таблица размеров каждого изделия.</div>
-<a class="link-under" href="#/studio">Перейти в примерочную →</a></div></div>
-<div class="section" style="padding-bottom:0"><div class="spread"><div><div class="kicker">YOUR ORDERS</div><h2 style="margin:13px 0 26px">Мои демо-заказы.</h2></div></div>${ordersMarkup(db.orders)}</div></section>`;
+let books=null,busy=false,expiry;
+const githubPages=location.hostname.endsWith('github.io');
+const today=()=>new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,10);
+const report={from:'',to:'',filter:'all'};
+const rub=cents=>money(cents/100);
+const types={opening:'Оценка остатка',buy:'Поступление',sale:'Продажа',refund:'Возврат',loss:'Списание',expense:'Расход',fund:'Взнос',withdraw:'Изъятие'};
+const accounts={goods:'Товары',cash:'Деньги',sales:'Выручка',cogs:'Себестоимость',expenses:'Расходы',capital:'Капитал'};
+const period=()=>books.journal.filter(d=>(!report.from||d.date>=report.from)&&(!report.to||d.date<=report.to));
+function balances(entries){
+ const sums=Object.fromEntries(Object.keys(accounts).map(k=>[k,0]));
+ for(const d of entries)for(const l of d.lines){sums[l.debit]+=l.sum;sums[l.credit]-=l.sum}
+ return sums;
 }
-function studio(){
-const p=product(view.pick)||db.products[0];
-const face=view.face;
-const rec=p?recommend(p):'';
-return pageHeader('EDELNERA PERSONAL STUDIO','Примерочная.','Выберите вещь, добавьте лицо и вручную настройте положение портрета. Это композиционный предпросмотр — не физическая AI-примерка.')+
-`<section class="container"><div class="studio-layout"><div><div class="stage ${view.motion?'stage-motion':''}" id="studio-stage" style="--face-x:${view.faceX}%;--face-y:${view.faceY}%;--face-scale:${view.faceScale}">
-${p&&!image(p)?imgTag(p):p?`<img class="stage-image" src="${x(image(p))}" alt="Образ: ${x(p.name)}">`:''}
-${face?`<img id="studio-face" class="stage-face" src="${x(face)}" alt="Наложенный портрет лица" draggable="false">`:''}
-<div class="stage-tag">VISUAL CONCEPT · NOT AI TRY-ON</div></div>
-<div class="notice"><strong>Как это работает:</strong> фото лица можно перетаскивать по кадру. Кнопка «Оживить» добавляет плавное движение изображения; она не создаёт видео с вашим участием. Для реалистичной замены лица и подбора одежды по телу нужна AI-интеграция.</div></div>
-<div><div class="panel"><div class="kicker">01 / BUILD YOUR LOOK</div><h3 class="serif" style="font-size:2.2rem;margin:18px 0">Ваш образ.</h3>
-<div class="field-group"><label class="field-label">Модель одежды</label><select class="field" id="studio-item">${db.products.map(i=>`<option value="${x(i.id)}" ${i.id===view.pick?'selected':''}>${x(i.name)}</option>`).join('')}</select></div>
-${p?`<div class="spread" style="margin-bottom:22px"><strong>${money(p.price)}</strong><span class="muted small">${x(p.category)}</span></div>`:''}
-<div class="grid-two"><a class="btn outline" href="#/profile">${face?'Изменить фото':'Добавить лицо'} ↗</a><button class="btn outline" type="button" data-action="stage-motion">${view.motion?'Остановить':'✦ Оживить кадр'}</button></div>
-<div style="margin:26px 0 16px"><div class="kicker">02 / PORTRAIT POSITION</div></div>
-${[['face-x','По горизонтали',view.faceX,0,80],['face-y','По вертикали',view.faceY,0,70],['face-scale','Масштаб',view.faceScale,.5,2]].map(([id,label,val,min,max])=>`<label class="slider-row"><span>${label}</span><input id="${id}" type="range" min="${min}" max="${max}" step="${id==='face-scale'?'0.05':'1'}" value="${val}"></label>`).join('')}
-<div class="notice">${rec?`Ориентир по вашей мерке груди: <b>${rec}</b>.<br>`:''}Ваши параметры: ${x(db.profile.height||'—')} см / грудь ${x(db.profile.chest||'—')} см / талия ${x(db.profile.waist||'—')} см / бёдра ${x(db.profile.hips||'—')} см.</div>
-<button class="btn" data-action="add" data-id="${x(p?.id||'')}" style="width:100%" ${!p?.stock?'disabled':''}>ДОБАВИТЬ В КОРЗИНУ ↗</button></div>
-<div class="panel" style="margin-top:16px"><div class="kicker">03 / NEXT-GEN EXPERIENCE</div><h3 class="serif" style="font-size:1.6rem;margin:16px 0">Как будет работать AI-версия.</h3><p class="small muted" style="line-height:1.8">В будущем: фото лица с вашим согласием, точный аватар по меркам, примерка ткани и размеров, генерация фото и видео. Сейчас эта часть не подключена.</p></div></div></div></section>`;
+function applyCatalog(data){
+ const changed=new Set(data.changes.map(p=>p.id));
+ const source=seed();
+ db.products=[...data.changes,...source.products.filter(p=>!changed.has(p.id))];
+ db.settings={...source.settings,...data.settings};
+ db.coupons=data.coupons;
+}
+async function request(payload,owner=false){
+ const r=await fetch('/api/store'+(owner?'?owner=1':''),payload?{method:'POST',headers:{'Content-Type':'application/json','X-Edelnera':'1'},body:JSON.stringify(payload)}:{cache:'no-store'});
+ if(r.status===413)throw Error('База или файл слишком велики. Используйте ссылки на фото.');
+ const data=await r.json();
+ if(!r.ok){
+  if(r.status===401&&books)lock();
+  throw Error(data.error||'Ошибка сервера');
+ }
+ return data;
+}
+function lock(){
+ books=null;clearTimeout(expiry);closeModal();view.adminTab='dashboard';view.adminSearch='';view.adminPage=0;
+ if(view.route==='admin')render();
+}
+function accept(data){
+ applyCatalog(data);
+ books={journal:data.journal,revision:data.revision,values:data.values};
+ closeModal();render();
+}
+async function send(payload){
+ if(busy)return;
+ busy=true;document.body.classList.add('saving');
+ try{
+  const data=await request({...payload,revision:books?.revision});
+  if(payload.op==='logout'){lock();return}
+  if(payload.op==='login'){
+   clearTimeout(expiry);expiry=setTimeout(lock,3600000);
+  }
+  accept(data);notice(payload.op==='login'?'Вход выполнен':'Сохранено в Vercel');
+ }catch(e){notice(e.message)}
+ finally{busy=false;document.body.classList.remove('saving')}
+}
+function login(){
+ return `<section class="owner-box panel"><div class="kicker">EDELNERA</div><h1>Вход владельца</h1>
+ ${githubPages?'<a class="btn" href="https://edelnera.vercel.app/#/admin">Открыть кабинет на Vercel</a>':`<form id="owner-login">
+ <label>Ключ владельца<input class="field" name="key" type="password" autocomplete="current-password" required></label>
+ <button class="btn">Войти</button></form><p class="muted small">Сеанс действует один час.</p>`}</section>`;
+}
+const table=(heads,rows)=>`<div class="table-wrap"><table class="admin-table"><thead><tr>${heads.map(v=>`<th>${v}</th>`).join('')}</tr></thead><tbody>${rows||`<tr><td colspan="${heads.length}">За этот период операций нет</td></tr>`}</tbody></table></div>`;
+const stats=list=>`<div class="metrics">${list.map(([name,value])=>`<div><span>${name}</span><b>${value}</b></div>`).join('')}</div>`;
+function dates(){
+ return `<form id="period" class="tools"><label>С <input type="date" name="from" class="field" value="${report.from}"></label>
+ <label>По <input type="date" name="to" class="field" value="${report.to}"></label><button class="btn small">Применить</button><button type="button" class="btn small outline" data-action="all-time">За всё время</button></form>`;
+}
+function journal(entries){
+ return table(['№ / Дата','Операция','Товар / основание','Шт.','Сумма',''],entries.map(d=>`<tr>
+ <td>№ ${d.no}<br>${x(d.date)}</td><td>${types[d.kind]}${d.sale?' № '+d.sale:''}</td>
+ <td>${x([d.sku,d.name,d.note].filter(Boolean).join(' · '))}</td><td>${d.qty??'—'}</td><td>${rub(d.amount)}</td>
+ <td>${d.kind==='sale'?`<button class="btn outline small" data-action="refund" data-value="${d.no}">Вернуть</button>`:''}</td></tr>`).join(''));
+}
+function overview(){
+ const entries=period(),s=balances(entries),now=balances(books.journal);
+ const units=db.products.reduce((n,p)=>n+p.stock,0);
+ const missing=db.products.filter(p=>p.stock&&books.values[p.id]==null).length;
+ return dates()+stats([['Выручка с учётом возвратов',rub(-s.sales)],['Себестоимость продаж',rub(s.cogs)],['Расходы и списания',rub(s.expenses)],['Прибыль до налогов',rub(-s.sales-s.cogs-s.expenses)]])+
+ `<h2>Остатки на сегодня</h2>`+stats([['Деньги',rub(now.cash)],['Стоимость оценённых товаров',rub(now.goods)],['На складе, шт.',units],['Без себестоимости, позиций',missing]])+
+ `${missing?`<button class="attention" data-action="missing">Укажите начальную себестоимость для ${missing} позиций →</button>`:''}
+ ${now.cash<0?'<p class="notice">Отрицательный остаток денег. Проверьте начальный взнос и платежи.</p>':''}
+ <div class="spread"><h2>Последние операции</h2><button class="btn small outline" data-admin-tab="journal">Весь журнал</button></div>`+journal(entries.slice(0,6));
+}
+function finance(){
+ const entries=period(),s=balances(entries);
+ const turn=key=>entries.flatMap(d=>d.lines).filter(l=>l[key]==='cash').reduce((n,l)=>n+l.sum,0);
+ const before=balances(books.journal.filter(d=>report.from&&d.date<report.from));
+ const amount=n=>n===0?'—':rub(n);
+ return dates()+stats([['Поступления денег',rub(turn('debit'))],['Выплаты',rub(turn('credit'))],['Денежный поток',rub(s.cash)],['Валовая прибыль',rub(-s.sales-s.cogs)]])+
+ '<h2>Обороты по счетам</h2><p class="small muted">Сальдо со знаком минус означает кредитовый остаток. Суммы в рублях.</p>'+
+ table(['Счёт','Начало','Дебет','Кредит','Конец'],Object.entries(accounts).map(([k,title])=>{
+  const sum=side=>entries.flatMap(d=>d.lines).reduce((n,l)=>n+(l[side]===k?l.sum:0),0);
+  return `<tr><td>${title}</td><td>${amount(before[k])}</td><td>${amount(sum('debit'))}</td><td>${amount(sum('credit'))}</td><td>${amount(before[k]+s[k])}</td></tr>`;
+ }).join(''))+'<h2>Проводки</h2>'+table(['Документ','Дебет','Кредит','Сумма'],entries.map(d=>d.lines.map(l=>`<tr><td>№ ${d.no} · ${x(d.date)}</td><td>${accounts[l.debit]}</td><td>${accounts[l.credit]}</td><td>${rub(l.sum)}</td></tr>`).join('')).join(''));
+}
+function operation(id,kind,sale){
+ const p=product(id),unknown=p?.stock&&books.values[id]==null;
+ const options=sale?['refund']:!p?['expense','fund','withdraw']:unknown?['opening']:p.stock?['buy','sale','loss']:['buy'];
+ if(!options.includes(kind))kind=options[0];
+ modal(`<div class="kicker">УЧЁТ · RUB</div><h2>${x(p?.name||'Деньги')}</h2>
+ <form id="operation" class="op" data-id="${x(id||'')}" data-sale="${sale?.no||0}">
+ ${p?`<p>${x(p.sku||p.id)} · Остаток ${p.stock} шт.${sale?' · Продажа № '+sale.no:''}</p>`:''}
+ <label>Операция<select class="field" name="kind" id="op-kind">${options.map(k=>`<option value="${k}" ${k===kind?'selected':''}>${types[k]}</option>`).join('')}</select></label>
+ <label>Дата<input class="field" name="date" type="date" value="${today()}" max="${today()}" required></label>
+ ${p&&!unknown?`<label>Количество, шт.<input class="field" type="number" min="1" step="1" value="1" name="qty" required></label>`:''}
+ ${kind==='loss'||sale?'':`<label>${unknown?'Начальная себестоимость единицы':p?(kind==='sale'?'Фактическая цена продажи за шт.':'Закупочная цена за шт.'):'Сумма'}, ₽<input class="field" name="amount" type="number" step="0.01" min="${unknown?0:0.01}" required value="${kind==='sale'?p.price:''}"></label>`}
+ <label>Основание, контрагент или номер накладной<input class="field" maxlength="260" name="note" ${!p||kind==='loss'?'required':''}></label>
+ <p class="small muted">${unknown?'Сначала оцените весь исходный остаток. Деньги при этом не списываются.':sale?'Возврат восстановит запас и себестоимость исходной продажи.':'Покупки и продажи проводятся сразу с оплатой. Документ останется в журнале.'}</p>
+ <button class="btn">Провести</button></form>`);
+}
+function download(name,content,type){
+ const url=URL.createObjectURL(new Blob([content],{type}));
+ const a=document.createElement('a');a.href=url;a.download='Edelnera-'+today()+'-'+name;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);
+}
+function csv(stock){
+ const rows=stock?[['Артикул','Товар','Бренд','Категория','Шт.','Розница','Стоимость остатка'],...adminMatches().map(p=>[p.sku,p.name,p.brand,p.category,p.stock,p.price,books.values[p.id]==null?'':books.values[p.id]/100])]:
+ [['№','Дата','Операция','Артикул','Товар','Шт.','Сумма','Себестоимость продаж','Основание','Продажа №'],...period().map(d=>[d.no,d.date,types[d.kind],d.sku,d.name,d.qty,d.amount/100,d.kind==='sale'?d.cost/100:d.kind==='refund'?-d.cost/100:0,d.note,d.sale])];
+ const cell=v=>'"'+(typeof v==='number'?String(v).replace('.',','):String(v??'').replace(/^([\s]*[=+@-])/,"'$1").replaceAll('"','""'))+'"';
+ download(stock?'stock.csv':'journal.csv','\ufeff'+rows.map(row=>row.map(cell).join(';')).join('\r\n'),'text/csv;charset=utf-8');
+}
+function openingTemplate(){
+ const rows=db.products.filter(p=>p.stock&&books.values[p.id]==null);
+ if(!rows.length)return notice('Все остатки уже оценены');
+ const clean=v=>String(v||'').replace(/[;\n\r"\t]/g,' ').replace(/^\s*[=+@-]/,"'$&");
+ download('cost.csv','\ufeffID;Артикул;Название;Остаток;Себестоимость за единицу, руб.\r\n'+rows.map(p=>[p.id,clean(p.sku),clean(p.name),p.stock,''].join(';')).join('\r\n'),'text/csv;charset=utf-8');
+}
+async function importOpening(file){
+ if(!file)return;
+ if(file.size>1000000)return notice('Файл должен быть меньше 1 МБ');
+ const rows=[],seen=new Set();
+ const records=(await file.text()).trim().split(/\r?\n/);
+ if(!records.shift().startsWith('ID;'))return notice('Используйте шаблон CSV с разделителем «;»');
+ for(const [i,row] of records.entries()){
+  if(!row.trim())continue;
+  const cells=row.split(';').map(s=>s.trim().replace(/^"|"$/g,''));
+  const [id,,,stock,price]=cells;
+  const p=product(id);
+  if(cells.length!==5||!p||Number(stock)!==p.stock||seen.has(id))return notice('Проверьте код и остаток в строке '+(i+2));
+  seen.add(id);
+  if(!price)continue;
+  if(!/^\d+([.,]\d{1,2})?$/.test(price)||books.values[id]!=null)return notice('Неверная или уже заданная стоимость в строке '+(i+2));
+  rows.push({id,amount:Math.round(Number(price.replace(',','.'))*100)});
+ }
+ if(!rows.length)return notice('Заполните последний столбец');
+ const total=rows.reduce((n,r)=>n+product(r.id).stock*r.amount,0);
+ if(confirm('Провести оценку '+rows.length+' позиций на '+rub(total)+'? Проведённые документы сохраняются в журнале.'))send({op:'batch',rows,date:today()});
 }
 function admin(){
-const menu=[['dashboard','Обзор'],['products','Товары'],['orders','Заказы'],['promos','Промокоды'],['content','Контент и медиа'],['data','Импорт / экспорт']];
-const title=menu.find(([n])=>n===view.adminTab)?.[1]||'Обзор';
-let content='';
-if(view.adminTab==='dashboard'){
- const total=db.orders.reduce((s,o)=>s+Number(o.total||0),0);
- content=`<div class="stat-grid"><div class="stat"><div class="stat-label">ТОВАРОВ</div><div class="stat-value">${db.products.length}</div></div><div class="stat"><div class="stat-label">ДЕМО-ЗАКАЗОВ</div><div class="stat-value">${db.orders.length}</div></div><div class="stat"><div class="stat-label">СУММА ДЕМО</div><div class="stat-value" style="font-size:1.7rem">${money(total)}</div></div><div class="stat"><div class="stat-label">ОСТАТКОВ ВСЕГО</div><div class="stat-value">${db.products.reduce((s,p)=>s+Math.max(0,Number(p.stock)||0),0)}</div></div></div>
- <div class="panel" style="margin-top:21px"><div class="kicker">ADMIN STUDIO / LOCAL MODE</div><h3 class="serif" style="font-size:2rem;margin:14px 0">Магазин под вашим управлением.</h3><p class="muted small" style="max-width:660px;line-height:1.9">Товары, заказы, цены, промокоды и материалы меняются только в вашем браузере. Это демонстрационная админка без авторизации, не общая панель управления сайтом на GitHub. Чтобы перенести изменения, экспортируйте JSON; публикация для всех покупателей потребует защищённого сервера.</p><div class="grid-two"><button class="btn" data-admin-tab="products">Управлять товарами ↗</button><button class="btn outline" data-admin-tab="data">Сохранить каталог ↗</button></div></div>
- <div class="panel" style="margin-top:18px"><div class="kicker">RECENT DEMO ORDERS</div><div style="margin-top:18px">${ordersMarkup(db.orders.slice(0,3),true)}</div></div>`;
-}else if(view.adminTab==='products'){
- content=`<div class="spread" style="margin-bottom:20px"><input class="field site-input" type="search" id="admin-search" placeholder="Найти товар..." value="${x(view.adminSearch)}"><button class="btn" data-action="product-new">+ НОВЫЙ ТОВАР</button></div>
- <div class="table-wrap"><table class="admin-table"><thead><tr><th>ФОТО</th><th>НАИМЕНОВАНИЕ / АРТИКУЛ</th><th>КАТЕГОРИЯ</th><th>ЦЕНА</th><th>ОСТАТОК</th><th>ДЕЙСТВИЯ</th></tr></thead><tbody id="admin-product-rows">${adminRows()}</tbody></table></div><div class="catalog-pagination" id="admin-pagination">${adminPagination()}</div>`;
+ if(!books)return login();
+ const menu=[['dashboard','Обзор'],['products','Товары и склад'],['journal','Журнал операций'],['finance','Финансы'],['orders','Демо-заказы'],['promos','Промокоды'],['content','Витрина'],['data','Выгрузки']];
+ const title=menu.find(([id])=>id===view.adminTab)[1];
+ let content='';
+ if(view.adminTab==='dashboard')content=overview();
+ else if(view.adminTab==='journal')content=dates()+'<div class="tools"><button class="btn outline" data-admin-tab="products">Движение товара</button><button class="btn outline" data-action="csv">Скачать CSV</button></div>'+journal(period());
+ else if(view.adminTab==='finance')content=finance();
+ else if(view.adminTab==='products'){
+ content=`<div class="tools"><input type="search" class="field" id="admin-search" value="${x(view.adminSearch)}" placeholder="Название, бренд или артикул">
+ <select class="field" id="stock-filter" aria-label="Статус остатка">${Object.entries({all:'Все позиции',missing:'Без себестоимости',low:'Осталось 1–2 шт.',empty:'Нет на складе',valued:'Оценённые'}).map(([k,v])=>`<option value="${k}" ${report.filter===k?'selected':''}>${v}</option>`).join('')}</select>
+ <button class="btn outline small" data-action="stock-csv">CSV</button><button class="btn small" data-action="product-new">+ Товар</button></div>
+ <div class="tools"><button class="btn small outline" data-action="cost-template">Шаблон себестоимости</button><label class="btn small outline file-label">Загрузить цены CSV<input type="file" id="cost-csv" accept=".csv"></label></div>
+ <p class="small muted">Заполните последний столбец шаблона в рублях. Пустые цены пропускаются. Оцените исходный остаток один раз. Далее используйте «Движение» для закупки, продажи или списания. Возвраты доступны в журнале.</p>
+ <div class="table-wrap"><table class="admin-table"><thead><tr><th>Товар / артикул</th><th>Розница</th><th>Себест. / шт.</th><th>Остаток</th><th>Действия</th></tr></thead><tbody id="admin-product-rows">${adminRows()}</tbody></table></div><div class="catalog-pagination" id="admin-pagination">${adminPagination()}</div>`;
 }else if(view.adminTab==='orders'){
  content=`<div class="panel"><div class="kicker">DEMONSTRATION ORDER MANAGEMENT</div><p class="file-note">Изменение статуса влияет только на заказы, созданные в этом браузере. Сервис доставки и уведомления не подключены.</p>${ordersMarkup(db.orders,true)}</div>`;
 }else if(view.adminTab==='promos'){
@@ -255,40 +361,34 @@ if(view.adminTab==='dashboard'){
  <label class="field-group"><span class="field-label">Текст анонса</span><input class="field" name="announcement" value="${x(db.settings.announcement)}"></label></div>
  <div class="field-group"><label class="field-label">Заголовок главной (перенос Enter)</label><textarea class="field" name="heroTitle" rows="3">${x(db.settings.heroTitle)}</textarea></div>
  <div class="field-group"><label class="field-label">Подзаголовок</label><textarea class="field" name="heroSubtitle" rows="3">${x(db.settings.heroSubtitle)}</textarea></div>
- <div class="field-group"><label class="field-label">Видео на главной — HTTPS ссылка на .mp4/.webm</label><input class="field" type="url" name="heroVideo" placeholder="https://.../fashion.mp4" value="${x(db.settings.heroVideo)}"><div class="field-hint">Пустое поле — анимированная редакционная фотография. Загрузите собственный лицензированный ролик на хостинг и вставьте прямой URL. Токены и секреты сюда не вводите.</div></div>
+ <div class="field-group"><label class="field-label">Видео на главной — HTTPS ссылка на .mp4/.webm</label><input class="field" type="url" name="heroVideo" placeholder="https://.../fashion.mp4" value="${x(db.settings.heroVideo)}"><div class="field-hint">Пустое поле — без видео. Загрузите собственный лицензированный ролик на хостинг и вставьте прямой URL. Токены и секреты сюда не вводите.</div></div>
  <button class="btn" type="submit">СОХРАНИТЬ КОНТЕНТ</button></form></div><div class="panel" style="margin-top:17px"><h3 class="serif" style="font-size:1.8rem">Три оформления</h3><p class="muted small">Изменения темы видны в этом браузере, общую палитру задаёт CSS проекта.</p><div class="filters">${[['atelier','ATELIER'],['noir','NOIR'],['malachite','MALACHITE']].map(([id,label])=>`<button class="filter-pill" data-theme-pick="${id}">${label}</button>`).join('')}</div></div>`;
 }else if(view.adminTab==='data'){
- content=`<div class="panel"><div class="kicker">LOCAL STORE / BACKUP</div><h3 class="serif" style="font-size:2rem;margin:17px 0">Экспорт и импорт.</h3><p class="small muted" style="line-height:1.9">Сохраните каталог, заказы и настройки в JSON. Импорт заменяет локальные данные. Фото лица в экспорт не включается. Для общедоступной админки понадобится безопасный backend.</p>
- <div class="grid-two"><button class="btn" data-action="export-json">↓ СКАЧАТЬ JSON</button><label class="btn outline file-label">↑ ИМПОРТИРОВАТЬ JSON<input id="import-json" type="file" accept=".json,application/json"></label></div>
- <div class="notice" style="margin-top:25px">Админские изменения из одного браузера не появляются автоматически у других посетителей GitHub Pages. Это ограничение статического хостинга.</div>
- <button class="btn danger small" data-action="reset-demo">СБРОСИТЬ ВСЕ ДЕМО-ДАННЫЕ</button></div>`;
+ content=`<div class="panel"><h2>Выгрузки</h2><p>JSON содержит текущий каталог, себестоимость, журнал и настройки. Храните файл в защищённом месте.</p>
+ <div class="tools"><button class="btn" data-action="export-json">Скачать JSON</button>
+ <button class="btn outline" data-action="stock-csv">Склад CSV</button><button class="btn outline" data-action="csv">Журнал CSV</button></div>
+ <p class="small muted">В CSV применяются выбранные фильтры склада и периода. В JSON включены все документы.</p></div>`;
 }
-return `<section class="container page-intro" style="padding-bottom:0"><div class="kicker">EDELNERA / STUDIO ADMIN</div><h1>Управление.</h1><p class="muted">Система управления демонстрационным магазином · данные хранятся локально.</p></section>
-<section class="container"><div class="admin-shell"><aside class="admin-sidebar"><div class="kicker" style="margin-bottom:21px">CONTROL CENTER / v0.3</div>${menu.map(([id,l])=>`<button data-admin-tab="${id}" class="${view.adminTab===id?'active':''}">${x(l)} <span style="margin-left:auto">↗</span></button>`).join('')}</aside><div class="admin-main">
- <div class="admin-top"><div><div class="kicker">STUDIO ADMIN / ${x(view.adminTab)}</div><h1 style="margin:13px 0 0">${x(title)}</h1></div><a class="btn outline small" href="#/catalog">Смотреть витрину ↗</a></div>
- <div class="notice" style="margin-bottom:22px"><strong>ЛОКАЛЬНАЯ ДЕМО-ПАНЕЛЬ.</strong> Это не защищённая админка с общими данными: любой посетитель видит эту демоверсию, а изменения действуют только в его браузере. Настоящие заказы и платежи отключены.</div>${content}</div></div></section>`;
+return `<section class="container office"><div class="admin-shell"><aside class="admin-sidebar">
+ <div class="kicker">EDELNERA · УЧЁТ</div>${menu.map(([id,label])=>`<button data-admin-tab="${id}" class="${id===view.adminTab?'active':''}">${label}</button>`).join('')}
+ <button data-action="logout">Выйти</button></aside>
+ <div class="admin-main"><div class="admin-top"><h1>${title}</h1><button class="btn" data-action="funds">+ Денежная операция</button></div>
+ ${content}<p class="small muted">Управленческий учёт · RUB · Vercel Blob. Демо-заказы не меняют остатки и выручку.</p></div></div></section>`;
 }
-function adminMatches(){return db.products.filter(p=>`${p.name} ${p.category} ${p.brand||''} ${p.sku||''}`.toLocaleLowerCase('ru').includes(view.adminSearch.toLocaleLowerCase('ru')))}
+function adminMatches(){
+ return db.products.filter(p=>({all:true,missing:p.stock&&books.values[p.id]==null,low:p.stock>0&&p.stock<=2,empty:p.stock===0,valued:books.values[p.id]!=null})[report.filter]&&
+ `${p.name} ${p.category} ${p.brand||''} ${p.sku||''}`.toLowerCase().includes(view.adminSearch.trim().toLowerCase()));
+}
 function adminPagination(){const n=adminMatches().length,pages=Math.max(1,Math.ceil(n/50));view.adminPage=Math.min(view.adminPage,pages-1);const start=n?view.adminPage*50+1:0,end=Math.min(n,(view.adminPage+1)*50);return `<button class="btn outline small" data-action="admin-page" data-delta="-1" ${view.adminPage===0?'disabled':''}>← НАЗАД</button><span class="muted small">${start}–${end} из ${n}</span><button class="btn outline small" data-action="admin-page" data-delta="1" ${view.adminPage>=pages-1?'disabled':''}>ЕЩЁ →</button>`;}
 function adminRows(){
-const matches=adminMatches(),start=view.adminPage*50;return matches.slice(start,start+50).map(p=>`<tr><td>${imgTag(p)}</td><td><b>${x(p.name)}</b><div class="muted tiny">${x([p.brand,p.sku].filter(Boolean).join(' · ')||p.id)}</div></td><td>${x(p.category)}</td><td>${money(p.price)}</td><td>${Number(p.stock)||0}</td><td><div class="table-actions"><button data-action="product-edit" data-id="${x(p.id)}">Изменить</button><button data-action="product-delete" data-id="${x(p.id)}">×</button></div></td></tr>`).join('')||'<tr><td colspan="6">Товар не найден</td></tr>';
-}
-function project(){
-const prompt=`Ты — команда senior full-stack, UI/UX, QA, fashion creative и security architects. Создай EDELNERA, премиальную интерактивную платформу fashion e-commerce 2027. Три переключаемых дизайн-направления Atelier (светлый), Noir (контрастный) и Malachite (светлый малахит). Живые фото и видео моделей: hover на ПК, tap на iPhone, reduced-motion и fallback. Каталог, фильтры, размерные таблицы, избранное, корзина, промокоды, заказы, кабинет, настоящая защищённая админка с CRUD, загрузкой медиа, импортом и экспортом данных. По желанию пользователя — только фото лица и мерки тела, затем AI-аватар, реалистичная примерка одежды, фотографии и видео с явным согласием. Включи backend с RBAC, приватностью, обработкой изображений, тестированием, мониторингом, аудитом и публикацией. Никаких выдуманных интеграций: не выдавай локальные прототипы, CSS-анимации и демонстрационные расчёты за AI, платежи или серверные функции. Отдельная страница с описанием проекта, функциями, архитектурой и копируемым промптом. GitHub Pages для публичного демо и понятная система релизов.`;
-return pageHeader('PROJECT DOSSIER / EDELNERA','За кадром.','Функции, стек, этапы реализации и мастер-промпт, который можно перенести в новый проект.')+
-`<section class="container"><div class="project-grid">
-${[['01','МАГАЗИН','Каталог, категории, фильтры, поиск, избранное, корзина и демо-оформление.'],
-['02','ADMIN STUDIO','Локальный CRUD товаров, управление заказами, промокодами и медиа, экспорт/импорт JSON.'],
-['03','ЛИЧНЫЙ СИЛУЭТ','Мерки, рекомендация размера по груди и локальный портрет лица.'],
-['04','STYLE STUDIO','Ручная композиция лица поверх демонстрационного фото. Это не AI-примерка.'],
-['05','MOTION / VIDEO','CSS-живые кадры и поддержка настоящего MP4/WebM для лицензированных роликов.'],
-['06','ТРИ НАПРАВЛЕНИЯ','ATELIER, NOIR, MALACHITE — мобильная и десктопная версии.']].map(([n,h,p])=>`<div class="project-item"><div class="kicker">${n} / DELIVERED IN DEMO</div><h3 style="margin:17px 0">${h}</h3><p>${p}</p></div>`).join('')}</div>
-<div class="panel" style="margin-top:24px"><div class="kicker">IMPLEMENTATION STATUS</div><h2 style="margin:16px 0">Что настоящее, а что — следующий этап.</h2>
-<p class="muted" style="line-height:1.85">Текущая версия: HTML5, CSS3, JavaScript и localStorage. Нет платного сервера, авторизации, обработки платежей, AI-движка, общих заказов и управления каталогом для всех пользователей. Для полноценного магазина необходим backend, аутентификация, база, CMS, защищённая медиа-пайплайн, проверка лицензий и согласие на фото/видео.</p>
-<p class="small">Репозиторий: <a class="link-under" href="https://github.com/Genocide12/EDELNERA" target="_blank" rel="noopener">GITHUB ↗</a> · <a class="link-under" href="https://github.com/Genocide12/EDELNERA/releases" target="_blank" rel="noopener">РЕЛИЗЫ ↗</a></p></div>
-<div class="panel" style="margin-top:24px"><div class="spread"><div><div class="kicker">PORTABLE PROJECT BRIEF</div><h2 style="margin:15px 0">Мастер-промпт.</h2></div><button class="btn" type="button" data-action="copy-prompt">СКОПИРОВАТЬ ↗</button></div>
-<pre class="project-code" id="master-prompt">${x(prompt)}</pre></div>
-</section>`;
+
+ const matches=adminMatches();view.adminPage=Math.min(view.adminPage,Math.max(0,Math.ceil(matches.length/50)-1));const start=view.adminPage*50;
+ return matches.slice(start,start+50).map(p=>{
+ const value=books.values[p.id],known=value!=null||!p.stock;
+ return `<tr><td><b>${x(p.name)}</b><br><span class="muted">${x([p.brand,p.sku||p.id].filter(Boolean).join(' · '))}</span></td>
+ <td>${money(p.price)}</td><td>${known&&p.stock?rub(Math.round(value/p.stock)):'—'}</td><td>${p.stock}</td>
+ <td><div class="table-actions"><button data-action="movement" data-id="${x(p.id)}">${known?'Движение':'Оценить'}</button><button data-action="product-edit" data-id="${x(p.id)}">Изменить</button></div></td></tr>`;
+ }).join('')||'<tr><td colspan="5">Товар не найден</td></tr>';
 }
 function render(){
 const hash=(location.hash||'#/').replace(/^#\/?/,'');const [raw,qs]=hash.split('?');const [name='home',id]=raw.split('/');view.route=name||'home';
@@ -300,13 +400,14 @@ if(name==='catalog'){
   Object.assign(view,{department,categoryLink:q.get('category'),filter:q.get('category')||'Все',catalogPage:0,search:'',sort:'featured'});
  }
 }
-if(name==='studio'&&qs){const q=new URLSearchParams(qs);if(q.has('item')&&product(q.get('item')))view.pick=q.get('item');}
 let html;
 switch(name){
 case '':case 'home':html=home();break;case 'catalog':html=catalog();break;case 'product':html=detail(id);break;
 case 'favorites':html=favorites();break;case 'cart':html=cart();break;case 'checkout':html=checkout();break;
-case 'profile':html=profile();break;case 'studio':html=studio();break;case 'admin':html=admin();break;
-case 'project':html=project();break;default:html=empty('Страница не найдена','Вернуться на витрину EDELNERA.','', 'На главную');
+
+case 'receipt':html=pageHeader('EDELNERA','Демо-заказ создан','Оплата и доставка отключены.')+'<section class="container">'+ordersMarkup(db.orders.slice(0,1))+'<a class="btn" href="#/catalog">В каталог</a></section>';break;
+case 'admin':html=admin();break;
+default:html=empty('Страница не найдена','Вернуться на витрину EDELNERA.','', 'На главную');
 }
 el('app').innerHTML=html;
 const refine=document.querySelector('.refine');
@@ -353,7 +454,7 @@ modal(`<div class="kicker">EDELNERA / CATALOGUE EDITOR</div><h2 style="margin:14
 <div class="grid-two"><label class="field-group"><span class="field-label">Артикул</span><input class="field" name="sku" maxlength="80" value="${x(data.sku||'')}"></label><label class="field-group"><span class="field-label">Бренд</span><input class="field" name="brand" maxlength="80" value="${x(data.brand||'')}"></label></div>
 <div class="grid-three"><label class="field-group"><span class="field-label">Цена, ₽</span><input class="field" type="number" name="price" min="0" value="${x(data.price)}" required></label>
 <label class="field-group"><span class="field-label">Старая цена, ₽</span><input class="field" type="number" name="compare" min="0" value="${x(data.compare)}"></label>
-<label class="field-group"><span class="field-label">Остаток, шт.</span><input class="field" type="number" name="stock" min="0" value="${x(data.stock)}"></label></div>
+<label class="field-group"><span class="field-label">Остаток, шт.</span><input class="field" type="number" name="stock" min="0" ${p?'readonly':''} value="${x(data.stock)}"></label></div>
 <div class="grid-two"><label class="field-group"><span class="field-label">Цвет</span><input class="field" name="color" maxlength="80" value="${x(data.color)}"></label>
 <label class="field-group"><span class="field-label">Состав</span><input class="field" name="material" maxlength="100" value="${x(data.material)}"></label></div>
 <div class="grid-two"><fieldset class="field-group size-picker"><legend class="field-label">Доступные размеры — отметьте нужные</legend><div class="size-options-admin">${sizeChoices.map(size=>`<label><input type="checkbox" name="sizes" value="${x(size)}" ${(data.sizes||[]).includes(size)?'checked':''}> ${x(size)}</label>`).join('')}</div></fieldset>
@@ -367,34 +468,7 @@ modal(`<div class="kicker">EDELNERA / CATALOGUE EDITOR</div><h2 style="margin:14
 }
 function videoModal(p){
 const url=asURL(p.video);if(!url)return;
-modal(`<div class="kicker">THE MOVING EDIT</div><h2>${x(p.name)}</h2><video controls playsinline autoplay muted loop style="width:100%;max-height:75vh;background:#000" src="${x(url)}"></video><p class="muted small" style="margin:15px 0 0">Это видео предоставлено ссылкой в каталоге. Реальную AI-примерку оно не выполняет.</p>`);
-}
-function reset(){if(!confirm('Удалить все локальные товары, заказы, мерки, избранное и промокоды этого браузера?'))return;db=seed();view.face=null;view.appliedPromo='';view.pick=db.products[0]?.id;save();render();notice('Демо-данные восстановлены');}
-function exportJSON(){
-const output={format:'EDELNERA-export-v3',exportedAt:new Date().toISOString(),data:db};
-const blob=new Blob([JSON.stringify(output,null,2)],{type:'application/json'});
-const url=URL.createObjectURL(blob);const a=document.createElement('a');a.href=url;a.download='EDELNERA-backup-'+new Date().toISOString().slice(0,10)+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),3000);
-notice('Файл экспорта подготовлен');
-}
-function safeImported(o){
-if(!o||o.format!=='EDELNERA-export-v3'||!o.data||!Array.isArray(o.data.products)||!Array.isArray(o.data.orders))throw Error('Это не экспорт EDELNERA версии 3');
-if(o.data.products.length>2000||o.data.orders.length>5000)throw Error('Экспорт слишком большой');
-const s=seed();s.products=o.data.products.filter(p=>p&&typeof p.name==='string'&&typeof p.id==='string').map(p=>({
- id:String(p.id).slice(0,80),name:String(p.name).slice(0,100),category:String(p.category||'Другое').slice(0,70),sku:String(p.sku||'').slice(0,80),brand:String(p.brand||'').slice(0,80),gender:String(p.gender||'').slice(0,20),sourceTable:Math.max(0,Number(p.sourceTable)||0),
- price:Math.max(0,Number(p.price)||0),compare:Math.max(0,Number(p.compare)||0),stock:Math.max(0,Math.floor(Number(p.stock)||0)),
- sizes:Array.isArray(p.sizes)?p.sizes.slice(0,20).map(v=>String(v).slice(0,20)):['ONE SIZE'],
- image:asURL(p.image)||'',images:Array.isArray(p.images)?p.images.slice(0,6).map(asURL).filter(Boolean):[],video:asURL(p.video),badge:String(p.badge||'').slice(0,25),
- color:String(p.color||'').slice(0,80),material:String(p.material||'').slice(0,100),description:String(p.description||'').slice(0,600),featured:!!p.featured
-}));
-s.orders=o.data.orders.slice(0,5000).filter(p=>p&&Array.isArray(p.items)&&typeof p.id==='string');
-s.favorites=Array.isArray(o.data.favorites)?o.data.favorites.filter(id=>s.products.some(p=>p.id===id)):[];
-s.cart=Array.isArray(o.data.cart)?o.data.cart.filter(l=>s.products.some(p=>p.id===l.id)).map(l=>({...l,qty:Math.min(99,Math.max(1,Number(l.qty)||1))})):[];
-s.coupons=Array.isArray(o.data.coupons)?o.data.coupons.filter(p=>p&&typeof p.code==='string').slice(0,100):[];
-if(o.data.profile&&typeof o.data.profile==='object'){for(const k of Object.keys(s.profile))s.profile[k]=String(o.data.profile[k]||'').slice(0,80);}
-if(o.data.settings&&typeof o.data.settings==='object'){for(const k of Object.keys(s.settings))s.settings[k]=String(o.data.settings[k]||'').slice(0,500);}
-if(['atelier','noir','malachite'].includes(o.data.theme))s.theme=o.data.theme;
-clearSamples(s.products);
-return s;
+modal(`<div class="kicker">THE MOVING EDIT</div><h2>${x(p.name)}</h2><video controls playsinline autoplay muted loop style="width:100%;max-height:75vh;background:#000" src="${x(url)}"></video><p class="muted small" style="margin:15px 0 0">Это видео предоставлено ссылкой в каталоге.</p>`);
 }
 const resizeImage=(file,onDone)=>{const fr=new FileReader();fr.onerror=()=>notice('Не удалось открыть фото');fr.onload=()=>{const im=new Image();im.onload=()=>{const canvas=document.createElement('canvas'),ratio=Math.min(1,800/im.width,980/im.height);canvas.width=Math.max(1,Math.round(im.width*ratio));canvas.height=Math.max(1,Math.round(im.height*ratio));canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height);onDone(canvas.toDataURL('image/jpeg',.78))};im.src=fr.result};fr.readAsDataURL(file)};
 function onAction(button,e){
@@ -421,17 +495,22 @@ if(act==='share-product'){const url=location.origin+location.pathname+path('prod
 if(act==='product-video'){videoModal(product(id));return;}
 if(act==='cart-remove'){db.cart=db.cart.filter(l=>!(l.id===id&&l.size===button.dataset.size));save();render();return;}
 if(act==='cart-qty'){const line=db.cart.find(l=>l.id===id&&l.size===button.dataset.size);if(!line)return;let change=Number(button.dataset.delta);let total=db.cart.filter(l=>l.id===id).reduce((n,l)=>n+l.qty,0);if(change>0&&total>=(product(id)?.stock||0)){notice('Достигнут остаток');return}line.qty+=change;if(line.qty<=0)db.cart=db.cart.filter(l=>l!==line);save();render();return;}
-if(act==='clear-face'){view.face=null;render();return;}
-if(act==='clear-profile'){db.profile={height:'',chest:'',waist:'',hips:'',shoulders:'',name:''};save();render();return;}
-if(act==='stage-motion'){view.motion=!view.motion;render();return;}
+
+if(act==='cost-template'){openingTemplate();return}
+if(act==='logout'){send({op:'logout'});return}
+if(act==='funds'){operation();return}
+if(act==='movement'){operation(id);return}
+if(act==='missing'){report.filter='missing';view.adminSearch='';view.adminTab='products';view.adminPage=0;render();return}
+if(act==='refund'){const sale=books.journal.find(d=>d.no===Number(val));operation(sale.id,'refund',sale);return}
+if(act==='all-time'){report.from=report.to='';render();return}
+if(act==='csv'||act==='stock-csv'){csv(act==='stock-csv');return}
+if(act==='export-json'){download('backup.json',JSON.stringify({books,products:db.products,settings:db.settings,coupons:db.coupons}),'application/json');return}
+if(act==='coupon-toggle'||act==='coupon-delete'){
+ const coupons=db.coupons.flatMap(c=>c.code!==val?[c]:act==='coupon-delete'?[]:[{...c,active:!c.active}]);
+ send({op:'coupons',coupons});return
+}
 if(act==='product-new'){productModal();return;}
 if(act==='product-edit'){productModal(id);return;}
-if(act==='product-delete'){if(!confirm('Удалить товар '+product(id)?.name+'?'))return;db.products=db.products.filter(p=>p.id!==id);db.cart=db.cart.filter(l=>l.id!==id);db.favorites=db.favorites.filter(v=>v!==id);save();render();notice('Товар удалён из демо-каталога');return;}
-if(act==='coupon-toggle'){const c=db.coupons.find(p=>p.code===val);if(c)c.active=!c.active;save();render();return;}
-if(act==='coupon-delete'){db.coupons=db.coupons.filter(p=>p.code!==val);save();render();return;}
-if(act==='export-json'){exportJSON();return;}
-if(act==='reset-demo'){reset();return;}
-if(act==='copy-prompt'){let src=el('master-prompt').textContent;if(navigator.clipboard)navigator.clipboard.writeText(src).then(()=>notice('Мастер-промпт скопирован')).catch(()=>notice('Не получилось скопировать'));else notice('Выделите и скопируйте текст вручную');return;}
 if(act==='modal-close'){closeModal();return;}
 if(act==='modal-backdrop'&&e.target===button){closeModal();return;}
 }
@@ -468,19 +547,28 @@ if(e.target.id==='catalog-search'||e.target.dataset.facet){
  el('item-count').textContent='Найдено · '+matches.length;
 }
 if(e.target.id==='admin-search'){view.adminSearch=e.target.value;view.adminPage=0;const tbody=el('admin-product-rows');if(tbody)tbody.innerHTML=adminRows();const page=el('admin-pagination');if(page)page.innerHTML=adminPagination();}
-const slider=e.target;if(['face-x','face-y','face-scale'].includes(slider.id)){view[{'face-x':'faceX','face-y':'faceY','face-scale':'faceScale'}[slider.id]]=Number(slider.value);const st=el('studio-stage');if(st){st.style.setProperty('--face-x',view.faceX+'%');st.style.setProperty('--face-y',view.faceY+'%');st.style.setProperty('--face-scale',view.faceScale)}}
 });
 document.addEventListener('change',async e=>{
 if(e.target.id==='catalog-sort'){view.sort=e.target.value;view.catalogPage=0;render();}
-if(e.target.id==='studio-item'){view.pick=e.target.value;render();}
+
+if(e.target.id==='cost-csv'){const file=e.target.files[0];e.target.value='';importOpening(file);return}
+if(e.target.id==='stock-filter'){report.filter=e.target.value;view.adminPage=0;render()}
+if(e.target.id==='op-kind')operation(e.target.form.dataset.id,e.target.value);
 if(e.target.dataset.orderStatus){const o=db.orders.find(o=>o.id===e.target.dataset.orderStatus);if(o)o.status=e.target.value;save();render();}
-if(e.target.id==='face-file'){const file=e.target.files?.[0];if(!file)return;if(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>PORTRAIT_MAX){notice('Выберите JPG/PNG/WebP до 8 МБ');return}resizeImage(file,v=>{view.face=v;render();notice('Портрет загружен только в эту вкладку')});}
-if(e.target.id==='admin-images'){const files=[...(e.target.files||[])];if(!files.length)return;const valid=files.filter(f=>['image/jpeg','image/png','image/webp'].includes(f.type)&&f.size<=PORTRAIT_MAX);if(valid.length!==files.length)notice('Пропущены файлы: выберите JPG/PNG/WebP до 8 МБ каждый');const room=Math.max(0,6-view.uploadedImages.length);if(valid.length>room)notice('В карточке можно сохранить максимум 6 фото');const chosen=valid.slice(0,room);for(const file of chosen){await new Promise(resolve=>resizeImage(file,src=>{view.uploadedImages.push(src);resolve()}));}const preview=el('admin-image-preview');if(preview)preview.innerHTML=uploadedPreview();if(chosen.length)notice(`Подготовлено фото: ${chosen.length}. Сохраните товар, чтобы оставить их в карточке.`);e.target.value='';}
-if(e.target.id==='import-json'){const f=e.target.files?.[0];if(!f)return;if(f.size>7*1024*1024){notice('JSON должен быть не более 7 МБ');return}const rd=new FileReader();rd.onload=()=>{try{const next=safeImported(JSON.parse(rd.result));if(!confirm('Заменить локальные данные импортированными?'))return;db=next;view.pick=db.products[0]?.id;view.appliedPromo='';save();render();notice('Каталог импортирован')}catch(err){notice('Ошибка импорта: '+err.message)}};rd.readAsText(f);}
+if(e.target.id==='admin-images'){const files=[...(e.target.files||[])];if(!files.length)return;const valid=files.filter(f=>['image/jpeg','image/png','image/webp'].includes(f.type)&&f.size<=PHOTO_MAX);if(valid.length!==files.length)notice('Пропущены файлы: выберите JPG/PNG/WebP до 8 МБ каждый');const room=Math.max(0,6-view.uploadedImages.length);if(valid.length>room)notice('В карточке можно сохранить максимум 6 фото');const chosen=valid.slice(0,room);for(const file of chosen){await new Promise(resolve=>resizeImage(file,src=>{view.uploadedImages.push(src);resolve()}));}const preview=el('admin-image-preview');if(preview)preview.innerHTML=uploadedPreview();if(chosen.length)notice(`Подготовлено фото: ${chosen.length}. Сохраните товар, чтобы оставить их в карточке.`);e.target.value='';}
 });
 document.addEventListener('submit',e=>{
-const f=e.target,formId=f.getAttribute('id');if(!['coupon-form','checkout-form','profile-form','product-form','promo-form','settings-form'].includes(formId))return;e.preventDefault();
+const f=e.target,formId=f.getAttribute('id');if(!['coupon-form','checkout-form','owner-login','operation','period','product-form','promo-form','settings-form'].includes(formId))return;e.preventDefault();
 const formData=new FormData(f),d=Object.fromEntries(formData);if(formId==='product-form')d.sizes=formData.getAll('sizes');
+
+if(formId==='owner-login'){send({op:'login',key:d.key.trim()});return}
+if(formId==='period'){
+ if(d.to&&d.from&&d.to<d.from)return notice('Проверьте границы периода');
+ report.from=d.from;report.to=d.to;render();return;
+}
+if(formId==='operation'){
+ send({op:'post',id:f.dataset.id,sale:Number(f.dataset.sale),kind:d.kind,date:d.date,amount:Math.round(Number(d.amount||0)*100),qty:Number(d.qty||0),note:d.note});return;
+}
 if(formId==='coupon-form'){let code=String(d.code||'').trim().toUpperCase();if(!promoDiscount(code)){notice('Промокод не найден или выключен');return}view.appliedPromo=code;render();notice('Промокод применён');return;}
 if(formId==='checkout-form'){
 if(!db.cart.length)return;
@@ -488,13 +576,9 @@ const ordered=db.cart.filter(l=>product(l.id)).map(l=>{const p=product(l.id);ret
 const discount=priceTotal()-discounted();
 const o={id:'ED-'+Date.now().toString().slice(-6)+'-'+rand().slice(0,3),date:new Date().toISOString(),customer:String(d.customer).slice(0,80),email:String(d.email||'').slice(0,110),note:String(d.note||'').slice(0,250),delivery:String(d.delivery),items:ordered,discount,total:discounted(),status:'Новый'};
 db.orders.unshift(o);
-db.cart.forEach(l=>{const p=product(l.id);if(p)p.stock=Math.max(0,p.stock-l.qty)});
 db.cart=[];view.appliedPromo='';save();view.orderDone=o.id;
-nav('profile');render();notice('Демо-заказ '+o.id+' создан и виден в профиле');return;
-}
-if(formId==='profile-form'){
-for(const key of Object.keys(db.profile)){const val=d[key]??'';db.profile[key]=key==='name'?String(val).slice(0,60):(val===''?'':Math.min(250,Math.max(0,Number(val)||0)));}
-save();render();notice('Ваши мерки сохранены на устройстве');return;
+
+nav('receipt');render();return;
 }
 if(formId==='product-form'){
 const id=String(d.id||'');const exists=product(id);
@@ -503,16 +587,28 @@ const productImages=[mainImage,...view.uploadedImages.filter(src=>src!==mainImag
 const item={gender:d.gender||"",id:exists?.id||'ed-'+Date.now().toString(36)+'-'+rand().slice(0,4).toLowerCase(),name:String(d.name||'').trim().slice(0,100),category:String(d.category||'Другое').slice(0,70),price:Math.max(0,Number(d.price)||0),compare:Math.max(0,Number(d.compare)||0),stock:Math.max(0,Math.floor(Number(d.stock)||0)),
 sizes:(Array.isArray(d.sizes)?d.sizes:[d.sizes]).map(v=>String(v||'').trim()).filter(Boolean).slice(0,20),sku:String(d.sku||'').trim().slice(0,80),brand:String(d.brand||'').trim().slice(0,80),color:String(d.color||'').slice(0,80),material:String(d.material||'').slice(0,100),description:String(d.description||'').slice(0,600),image:mainImage,images:productImages,video:asURL(d.video),badge:String(d.badge||'').slice(0,25),featured:d.featured==='on'};
 if(!item.name){notice('Укажите название');return}
-if(exists)Object.assign(exists,item);else db.products.unshift(item);
-save();closeModal();render();notice(exists?'Товар обновлён':'Товар добавлен');return;
+
+send({op:'product',id:item.id,product:item});return;
 }
-if(formId==='promo-form'){const code=String(d.code||'').toUpperCase();if(db.coupons.some(c=>c.code===code)){notice('Такой код уже существует');return}db.coupons.push({code,discount:Math.min(80,Math.max(1,Number(d.discount)||1)),active:true});save();render();notice('Промокод добавлен');return;}
-if(formId==='settings-form'){for(const key of ['season','heroTitle','heroSubtitle','announcement'])db.settings[key]=String(d[key]||'').slice(0,500);db.settings.heroVideo=asURL(d.heroVideo);save();render();notice('Настройки локально сохранены');return;}
+if(formId==='promo-form'){
+ const code=String(d.code||'').toUpperCase();
+ if(db.coupons.some(c=>c.code===code))return notice('Такой код уже существует');
+ send({op:'coupons',coupons:[...db.coupons,{code,discount:Number(d.discount),active:true}]});return;
+}
+if(formId==='settings-form'){send({op:'settings',settings:d});return}
 });
-let drag=null;
-document.addEventListener('pointerdown',e=>{if(e.target.id==='studio-face'){drag={pointer:e.pointerId};e.target.setPointerCapture(e.pointerId);e.preventDefault()}});
-document.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.pointer)return;const s=el('studio-stage');if(!s)return;const box=s.getBoundingClientRect();view.faceX=Math.max(0,Math.min(80,Math.round((e.clientX-box.left)/box.width*100)-10));view.faceY=Math.max(0,Math.min(70,Math.round((e.clientY-box.top)/box.height*100)-7));s.style.setProperty('--face-x',view.faceX+'%');s.style.setProperty('--face-y',view.faceY+'%')});
-document.addEventListener('pointerup',()=>{drag=null});
 window.addEventListener('hashchange',()=>{render();window.scrollTo({top:0,behavior:'instant'});});
 savedTheme();render();
+
+if(!githubPages&&typeof fetch==='function'){
+ const adminStart=view.route==='admin';
+ request(null,adminStart).then(data=>{
+  if(books||busy)return;
+  if(adminStart&&view.route==='admin'){accept(data);expiry=setTimeout(lock,3600000)}
+  else if(view.route!=='admin'){
+   applyCatalog(data);
+   if(!document.querySelector('input:focus,select:focus,textarea:focus')&&!el('modal-root').children.length)render();
+  }
+ }).catch(()=>{if(!adminStart)notice('Показан исходный каталог. Не удалось обновить остатки')});
+}
 })();

@@ -2,9 +2,18 @@ import assert from 'node:assert/strict';
 import { chromium } from 'playwright';
 import fs from 'node:fs';
 fs.mkdirSync('artifacts',{recursive:true});
-const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+import fixture from './server.cjs';
+await new Promise(resolve=>fixture.server.listen(0,'127.0.0.1',resolve));
+const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH,headless:true,args:['--no-sandbox']});
 const errors=[];
-const base='http://127.0.0.1:4173/';
+const base='http://127.0.0.1:'+fixture.server.address().port+'/';
+async function owner(page){
+ await page.goto(base+'#/admin');
+ await page.locator('#owner-login input').fill(fixture.key);
+ await page.locator('#owner-login button').click();
+ await page.locator('.admin-shell').waitFor();
+}
+
 async function load(page){page.on('pageerror',e=>errors.push(e.message));await page.goto(base,{waitUntil:'domcontentloaded'});await page.locator('.hero').waitFor();const art=page.locator('.edition .cover img');
 assert.equal(await art.count(),2);
 await art.evaluateAll(images=>Promise.all(images.map(img=>img.decode())));}
@@ -31,7 +40,7 @@ try{
  }
  await desktop.locator('.product-media').first().click();
  await desktop.locator('.detail-photo .swatch').waitFor();
- await desktop.goto(base+'#/admin');await desktop.locator('.admin-shell').waitFor();
+ await owner(desktop);
  await desktop.screenshot({path:'artifacts/05-admin-dashboard.png',fullPage:true});
  await desktop.locator('.admin-sidebar [data-admin-tab="products"]').click();
  await desktop.screenshot({path:'artifacts/06-admin-products.png',fullPage:true});
@@ -56,7 +65,7 @@ try{
  await desktop.locator('#product-form [name="category"]').fill('Тестовая коллекция');
  await desktop.locator('#product-form [name="price"]').fill('1000');
  await desktop.locator('#product-form button[type="submit"]').click();
- await desktop.locator('#admin-search').fill('Gallery upload check');
+ await desktop.locator('#product-form').waitFor({state:'detached'}); await desktop.locator('#admin-search').fill('Gallery upload check');
  await desktop.locator('[data-action="product-edit"]').click();
  assert.equal(await desktop.locator('.admin-image-thumb').count(),2,'uploaded photos persist after saving');
  await desktop.locator('.modal-close').click();
@@ -72,9 +81,25 @@ try{
  await desktop.waitForTimeout(3600);
  await desktop.screenshot({path:'artifacts/product-gallery-modal.png'});
  await desktop.locator('.modal-close').click();
- await desktop.goto(base+'#/studio');await desktop.locator('#studio-stage').waitFor();
- await desktop.screenshot({path:'artifacts/07-studio.png',fullPage:true});
- await noOverflow(desktop,'studio');
+ await desktop.goto(base+'#/admin');
+ await desktop.locator('[data-action="movement"]').first().click();
+ await desktop.locator('#operation [name=amount]').fill('450');
+ await desktop.locator('#operation button').click();
+ await desktop.locator('#operation').waitFor({state:'detached'});
+ await desktop.locator('[data-action="movement"]').first().click();
+ await desktop.locator('#op-kind').selectOption('sale');
+ await desktop.locator('#operation button').click();
+ await desktop.locator('#operation').waitFor({state:'detached'});
+ await desktop.locator('.admin-sidebar [data-admin-tab=journal]').click();
+ await desktop.locator('[data-action=refund]').first().click();
+ await desktop.locator('#operation button').click();
+ await desktop.locator('#operation').waitFor({state:'detached'});
+ await desktop.locator('[data-admin-tab=finance]').click();
+ await desktop.screenshot({path:'artifacts/07-finance.png',fullPage:true});
+ await noOverflow(desktop,'finance');
+ await desktop.locator('[data-action=logout]').click();
+ await desktop.locator('#owner-login').waitFor();
+ assert.equal((await desktop.request.get(base+'api/store?owner=1')).status(),401);
  const mobile=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  await load(mobile);await noOverflow(mobile,'mobile home');
  await mobile.screenshot({path:'artifacts/08-iphone-home.png',fullPage:true});
@@ -93,8 +118,8 @@ await mobile.locator('.product-card').first().waitFor();
  await mobile.locator('.product-media').first().tap();
  await mobile.locator('.detail-photo .swatch').waitFor();
  await noOverflow(mobile,'mobile product');
- await mobile.goto(base+'#/admin');await mobile.locator('.admin-shell').waitFor();await noOverflow(mobile,'mobile admin');
+ await owner(mobile);await noOverflow(mobile,'mobile admin');
  await mobile.screenshot({path:'artifacts/10-iphone-admin.png',fullPage:true});
  assert.deepEqual(errors,[],'browser errors');
- console.log('PASS: screenshots across 3 themes, desktop/mobile layouts, catalog, collections, touch navigation, uploaded gallery, admin, studio; no browser errors');
-}finally{await browser.close();}
+ console.log('PASS: screenshots across 3 themes, desktop/mobile layouts, catalog, collections, touch navigation, uploaded gallery, admin, finance; no browser errors');
+}finally{fixture.server.close();await browser.close();}

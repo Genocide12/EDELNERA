@@ -1,0 +1,11 @@
+const baseProducts=[
+{id:'coat-atelier',name:'Atelier Wool Coat',category:'Пальто',price:24900,compare:28900,stock:8,sizes:['XS','S','M','L'],image:'',video:'',badge:'NEW EDITION',color:'Тёплый песок',material:'Шерсть / эластан',description:'Продуманный силуэт и мягкая линия плеча. Пальто, которое выбирает вас, а не наоборот.',featured:true},
+{id:'dress-muse',name:'Muse Evening Dress',category:'Платья',price:18700,compare:0,stock:12,sizes:['XS','S','M','L','XL'],image:'',video:'',badge:'EDITOR’S PICK',color:'Натуральный',material:'Вискоза / шёлк',description:'Лёгкая пластика ткани и чистая архитектура линий. Для важных моментов без лишних слов.',featured:true},
+{id:'bag-elan',name:'Élan Signature Bag',category:'Аксессуары',price:13200,compare:0,stock:6,sizes:['ONE SIZE'],image:'',video:'',badge:'LIMITED',color:'Карамель',material:'Экокожа',description:'Выразительная форма и тактильные детали. Минимум визуального шума.',featured:true},
+{id:'suit-line',name:'Line Tailored Suit',category:'Костюмы',price:32900,compare:36900,stock:4,sizes:['S','M','L','XL'],image:'',video:'',badge:'ATELIER',color:'Графит',material:'Шерсть / вискоза',description:'Строгий характер современной классики. Гармония структуры и движения.',featured:true},
+{id:'coat-heritage',name:'Heritage Trench',category:'Пальто',price:21900,compare:0,stock:9,sizes:['S','M','L','XL'],image:'',video:'',badge:'',color:'Песочный',material:'Хлопок / полиэстер',description:'Лаконичная форма, для города и путешествий.',featured:false},
+{id:'dress-noire',name:'Noire Midi Dress',category:'Платья',price:16400,compare:19800,stock:5,sizes:['XS','S','M','L'],image:'',video:'',badge:'SELECTED',color:'Чёрный',material:'Вискоза',description:'Чистая линия и элегантный силуэт.',featured:false},
+{id:'bag-classic',name:'EDELNERA Small Tote',category:'Аксессуары',price:9800,compare:0,stock:13,sizes:['ONE SIZE'],image:'',video:'',badge:'',color:'Шоколад',material:'Экокожа',description:'Всё необходимое, без ничего лишнего.',featured:false},
+{id:'suit-studio',name:'Studio Blazer',category:'Костюмы',price:15400,compare:0,stock:7,sizes:['XS','S','M','L','XL'],image:'',video:'',badge:'',color:'Тёмно-зелёный',material:'Твил',description:'Пластичная посадка, выразительные детали.',featured:false}
+];
+if(typeof module!=='undefined')module.exports=baseProducts;
