@@ -62,7 +62,7 @@ return `<article class="product-card" data-id="${x(p.id)}">
  <span class="media-shimmer"></span><span class="media-progress"></span><span class="media-prompt">${video?'▶ WATCH MOTION':'✦ TOUCH TO ANIMATE'}</span>
  ${p.badge?`<span class="product-badge">${x(p.badge)}</span>`:''}
  </div>${gallery(p).length>1?`<div class="product-thumbnails" aria-label="Фотографии товара">${gallery(p).map((src,i)=>`<button type="button" class="product-thumb ${i===0?'active':''}" data-action="card-photo" data-index="${i}" data-id="${x(p.id)}" aria-label="Показать фото ${i+1}"><img src="${x(src)}" alt=""></button>`).join('')}</div>`:''}<button class="wish ${fav?'active':''}" type="button" aria-label="${fav?'Убрать из избранного':'В избранное'}" data-action="favorite" data-id="${x(p.id)}">${iconHeart(fav)}</button>
- <div class="product-info"><span class="kicker muted">${x(p.category)}</span><h3><a href="${path('product/'+p.id)}">${x(p.name)}</a></h3><div class="product-price">${money(p.price)} ${p.compare>p.price?`<span class="strike">${money(p.compare)}</span>`:''}</div>
+ <div class="product-info"><span class="kicker muted">${x(p.sku||p.category)}</span><h3><a href="${path('product/'+p.id)}">${x(p.name)}</a></h3><div class="product-price">${money(p.price)} ${p.compare>p.price?`<span class="strike">${money(p.compare)}</span>`:''}</div>
  <div class="product-foot"><a href="${path('product/'+p.id)}">Подробнее ↗</a><button data-action="quick-add" data-id="${x(p.id)}" type="button">${p.stock?'+ В корзину':'Нет в наличии'}</button></div></div>
  </article>`;
 }
@@ -70,24 +70,29 @@ function cards(arr){return arr.length?`<div class="grid-products" id="catalog-gr
 function catalogArea(arr){if(!arr.length)return cards(arr);const perPage=24,total=Math.ceil(arr.length/perPage);view.catalogPage=Math.min(view.catalogPage,total-1);const start=view.catalogPage*perPage;return `${cards(arr.slice(start,start+perPage))}<div class="catalog-pagination"><button class="btn outline small" data-action="catalog-page" data-delta="-1" ${view.catalogPage===0?'disabled':''}>← НАЗАД</button><span class="muted small">${start+1}–${Math.min(start+perPage,arr.length)} из ${arr.length}</span><button class="btn outline small" data-action="catalog-page" data-delta="1" ${view.catalogPage===total-1?'disabled':''}>ЕЩЁ →</button></div>`;}
 function empty(title,description,go='catalog',label='В каталог') {return `<div class="empty"><div class="kicker">EDELNERA / NO RESULTS</div><h2>${x(title)}</h2><p class="muted">${x(description)}</p><a class="btn" href="${path(go)}">${x(label)}</a></div>`;}
 function home(){
-const heroVideo=asURL(db.settings.heroVideo);
-const headings=x(db.settings.heroTitle||'Искусство\nбыть собой.').replace(/\n/g,'<br>');
-return `<section class="hero">
-<div class="hero-content"><div class="kicker">EDELNERA / ${x(db.settings.season)}</div><h1>${headings}</h1>
-<p class="hero-intro">${x(db.settings.heroSubtitle)}</p><div class="hero-buttons"><a class="btn light" href="#/catalog?gender=women">Женское ↗</a><a class="btn light" href="#/catalog?gender=men">Мужское ↗</a><a class="link-under" href="#/catalog">Вся коллекция</a></div>
-<div class="hero-side-mark">THE ART OF BEING YOURSELF</div></div>
-<div class="hero-image">${heroVideo?`<video autoplay loop muted playsinline src="${x(heroVideo)}"></video>`:`<div class="silk" aria-hidden="true"><i>E</i><span>MAISON &nbsp; / &nbsp; EDELNERA</span></div>`}</div>
+const panels=[
+ ['women','Женское',['Платья','Трикотаж','Юбки','Брюки','Аксессуары']],
+ ['men','Мужское',['Верхняя одежда','Трикотаж','Брюки','Аксессуары']]
+];
+const film=asURL(db.settings.heroVideo);
+return `<section class="hero edition">
+<h1 class="visually-hidden">EDELNERA — женская и мужская одежда</h1>
+${panels.map(([key,title,groups])=>`<div class="department-panel">
+<a class="cover" href="#/catalog?gender=${key}">
+<img src="assets/${key}.svg" alt="" fetchpriority="high">
+<span class="cover-title">${title}<svg aria-hidden="true" width=".72em" height=".72em" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 29L29 3M5 3H29V27"/></svg></span></a>
+<nav aria-label="${title}">${groups.map(group=>`<a href="#/catalog?gender=${key}&category=${encodeURIComponent(group)}">${group}</a>`).join('')}</nav>
+</div>`).join('')}
 </section>
-<div class="ticker"><span>MADE TO EXPRESS</span><span>YOUR SILHOUETTE</span><span>NEW EDITION 2027</span><span>STYLE, PERSONALIZED</span></div>
-<section class="section container"><div class="spread" style="margin-bottom:38px"><div><div class="kicker">EXPLORE THE COLLECTION</div><h2 style="margin:15px 0 0">Форма вашей<br>индивидуальности.</h2></div><a class="link-under" href="#/catalog">Вся коллекция ↗</a></div>
-<div class="feature-grid">${[
-{cat:'Пальто',title:'Outerwear',label:'01 / CITY ELEGANCE'},
-{cat:'Платья',title:'Evening',label:'02 / THE EVENING EDIT'},
-{cat:'Костюмы',title:'Tailoring',label:'03 / PRECISION'}
-].map(t=>`<a class="feature-card" href="${path('catalog?category='+encodeURIComponent(t.cat))}"><em aria-hidden="true">${t.title[0]}</em><div class="feature-caption"><span class="kicker">${t.label}</span><h3>${t.title} ↗</h3></div></a>`).join('')}</div></section>
-<section class="section container" style="padding-top:0"><div class="spread" style="margin-bottom:35px"><div><div class="kicker">CURATED FOR YOU</div><h2 style="margin:15px 0 0">Выбор ателье.</h2></div><a class="link-under" href="#/catalog">Открыть каталог ↗</a></div>${cards(db.products.filter(p=>p.featured).slice(0,4))}</section>
-<section class="container"><div class="banner"><div><div class="kicker">YOUR OWN SILHOUETTE</div><h2>Ваше лицо. Ваши мерки.<br>Ваш взгляд на стиль.</h2><p>Соберите свой профиль, выберите образ и посмотрите визуальный предпросмотр. Фотография остаётся только на вашем устройстве.</p></div><a class="btn light" href="#/studio">ПЕРЕЙТИ В STUDIO ↗</a></div></section>
-<section class="section container"><div class="spread" style="margin-bottom:25px"><div><div class="kicker">THREE DESIGN DIRECTIONS</div><h2 style="margin-top:16px">Настроение EDELNERA.</h2></div></div><div class="grid-three">${[['atelier','01','ATELIER','Тёплая архитектура света'],['noir','02','NOIR','Современная глубина'],['malachite','03','MALACHITE','Свежесть природного минерала']].map(([theme,n,name,sub])=>`<button class="panel" type="button" data-theme-pick="${theme}" style="text-align:left"><div class="kicker">${n} / DIRECTION</div><h3 class="serif" style="font-size:2.1rem;margin:14px 0">${name}</h3><p class="muted small">${sub}</p><span class="link-under">Примерить оформление ↗</span></button>`).join('')}</div></section>`;
+<section class="container selection">
+<div class="spread"><h2>Выбор EDELNERA</h2><a href="#/catalog">Все товары</a></div>
+${cards(db.products.filter(p=>p.featured).slice(0,4))}
+</section>
+<section class="editor-note container">
+<div><small>${x(db.settings.season)}</small><h2>${x(db.settings.heroTitle)}</h2></div>
+<div><p>${x(db.settings.heroSubtitle)}</p><a class="link-under" href="#/profile">Мои мерки</a></div>
+${film?`<video controls muted playsinline preload="none" src="${x(film)}"></video>`:''}
+</section>`;
 }
 const departments={women:'Женский',men:'Мужской'};
 function collection(){
@@ -126,14 +131,14 @@ ${[['women','Женское'],['men','Мужское'],['','Все товары'
 <div class="strip"><div class="filters">${groups.map(c=>`<button class="filter-pill ${c===view.filter?'active':''}" data-action="filter" data-value="${x(c)}">${x(c)}</button>`).join('')}</div><span class="muted tiny" id="item-count" aria-live="polite">Найдено · ${arr.length}</span></div>
 <div class="catalog-controls"><input id="catalog-search" class="field site-input" type="search" placeholder="Бренд, название или артикул" value="${x(view.search)}" aria-label="Поиск по каталогу">
 <label class="small">Сортировка <select class="field" id="catalog-sort" style="margin-left:9px;width:auto;min-width:180px"><option value="featured" ${view.sort==='featured'?'selected':''}>Рекомендованные</option><option value="price-asc" ${view.sort==='price-asc'?'selected':''}>Сначала дешевле</option><option value="price-desc" ${view.sort==='price-desc'?'selected':''}>Сначала дороже</option><option value="name" ${view.sort==='name'?'selected':''}>По названию</option></select></label></div>
-<div class="facets">
+<details class="refine" ${view.filtersOpen?'open':''}><summary>Фильтры <span>Размер, бренд, цена, наличие и скидки</span></summary><div class="facets">
 ${facetSelect('brand','Бренд',items.map(p=>p.brand))}
 ${facetSelect('size','Размер',items.flatMap(p=>p.sizes||[]))}
 ${['min','max'].map((key,i)=>`<label>Цена ${i?'до':'от'}, ₽<input class="field" type="number" min="0" data-facet="${key}" value="${x(facets[key])}"></label>`).join('')}
 <label><input type="checkbox" data-facet="stock" ${facets.stock?'checked':''}> В наличии</label>
 <label><input type="checkbox" data-facet="sale" ${facets.sale?'checked':''}> Со скидкой</label>
 <button class="btn outline small" data-action="reset-filters">Сбросить</button></div>
-<div id="catalog-area">${catalogArea(arr)}</div></section>`;
+</details><div id="catalog-area">${catalogArea(arr)}</div></section>`;
 }
 function detail(id){
 const p=product(id);if(!p)return empty('Товар не найден','Эта модель отсутствует в текущем каталоге.');
@@ -144,7 +149,7 @@ return `<div class="container"><div class="breadcrumb"><a href="#/">Главна
 <div class="detail-grid"><div class="detail-photo" data-action="quick-view" data-id="${x(p.id)}" role="button" tabindex="0" aria-label="Карточка товара">${imgTag(p)}${asURL(p.video)?`<button class="btn small" type="button" data-action="product-video" data-id="${x(p.id)}" style="position:relative;bottom:56px;left:20px">▶ Посмотреть видео модели</button>`:''}<span class="detail-zoom-hint">${image(p)?'ОТКРЫТЬ ФОТОГАЛЕРЕЮ ↗':'ФОТО СКОРО'}</span></div>
 <div class="detail-side"><div class="kicker">${x(p.brand||p.category)}${p.sku?` / ${x(p.sku)}`:' / EDELNERA EDITION'}</div><h1>${x(p.name)}</h1><div class="detail-price">${money(p.price)} ${p.compare>p.price?`<span class="strike">${money(p.compare)}</span>`:''}</div>
 <p class="muted">${x(p.description)}</p><div class="info-table"><div><span>Материал</span><strong>${x(p.material)}</strong></div><div><span>Цвет</span><strong>${x(p.color)}</strong></div><div><span>На складе</span><strong>${Math.max(0,Number(p.stock)||0)} шт. (демо)</strong></div></div>
-<div class="spread"><strong class="small">ВЫБЕРИТЕ РАЗМЕР</strong><a class="tiny muted" href="#/profile">Мои мерки ↗</a></div><div class="size-row">${sizes.map(size=>`<button class="size-pill ${view.selectedSize===size?'selected':''}" data-action="size" data-value="${x(size)}">${x(size)}</button>`).join('')}</div>
+<div class="spread"><strong class="small">ВЫБЕРИТЕ РАЗМЕР</strong><a class="tiny muted" href="#/profile">Мои мерки</a></div><div class="size-row">${sizes.map(size=>`<button class="size-pill ${view.selectedSize===size?'selected':''}" data-action="size" data-value="${x(size)}">${x(size)}</button>`).join('')}</div>
 ${rec?`<div class="notice"><strong>Ориентир по вашим меркам:</strong> ${x(rec)}. Проверьте таблицу конкретного производителя: это демонстрационный расчёт.</div>`:''}
 <div class="detail-actions"><button class="btn" data-action="add" data-id="${x(p.id)}" ${p.stock<=0?'disabled':''}>ДОБАВИТЬ В КОРЗИНУ ↗</button><button class="btn outline" data-action="favorite" data-id="${x(p.id)}">${iconHeart(db.favorites.includes(p.id))} Сохранить</button></div>
 <div class="spread"><a class="link-under" href="#/studio?item=${encodeURIComponent(p.id)}">Примерить образ ↗</a><button class="btn ghost small" data-action="share-product" data-id="${x(p.id)}">Поделиться ↗</button></div>
@@ -304,6 +309,8 @@ case 'profile':html=profile();break;case 'studio':html=studio();break;case 'admi
 case 'project':html=project();break;default:html=empty('Страница не найдена','Вернуться на витрину EDELNERA.','', 'На главную');
 }
 el('app').innerHTML=html;
+const refine=document.querySelector('.refine');
+if(refine)refine.ontoggle=()=>{view.filtersOpen=refine.open};
 el('cart-count').textContent=db.cart.reduce((n,l)=>n+l.qty,0);el('cart-count').hidden=!db.cart.length;
 el('mobile-nav').hidden=true;document.querySelector('.menu-toggle').setAttribute('aria-expanded','false');
 el('theme-popover').hidden=true;
@@ -395,7 +402,7 @@ const act=button.dataset.action,id=button.dataset.id,val=button.dataset.value;
 if(act==='menu'){el('mobile-nav').hidden=!el('mobile-nav').hidden;button.setAttribute('aria-expanded',String(!el('mobile-nav').hidden));return;}
 if(act==='announcement-close'){el('announcement').remove();return;}
 if(act==='theme-popover'){el('theme-popover').hidden=!el('theme-popover').hidden;return;}
-if(act==='search-focus'){nav('catalog');setTimeout(()=>el('catalog-search')?.focus(),0);return;}
+if(act==='search-focus'){if(view.route!=='catalog')nav('catalog');setTimeout(()=>el('catalog-search')?.focus(),0);return;}
 if(act==='favorite'){db.favorites=db.favorites.includes(id)?db.favorites.filter(k=>k!==id):[...db.favorites,id];save();render();notice(db.favorites.includes(id)?'Добавлено в избранное':'Убрано из избранного');return;}
 if(act==='reset-filters'){resetFacets();Object.assign(view,{search:'',filter:'Все',sort:'featured',catalogPage:0});render();return;}
 if(act==='filter'){view.filter=val;view.catalogPage=0;render();return;}
