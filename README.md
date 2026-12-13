@@ -1,3 +1,14 @@
+<!-- GEN-CATALOG-OVERVIEW -->
+## О проекте / About
+
+**RU.** Адаптивный каталог одежды с фильтрами, избранным и демонстрационным оформлением заказа. Документация: [русская](README_RU.md) и английская ниже.
+
+**EN.** Responsive clothing catalogue with filters, favourites and demo checkout. Documentation: [Russian](README_RU.md) and English below.
+
+[Каталог / Portfolio](https://genocide12.github.io/) · [GitHub](https://github.com/Genocide12/EDELNERA) · [Открыть / Open](https://edelnera.vercel.app/)
+
+<!-- /GEN-CATALOG-OVERVIEW -->
+
 # EDELNERA
 
 [Store on Vercel](https://edelnera.vercel.app/) · [GitHub Pages](https://genocide12.github.io/EDELNERA/) · [Owner sign-in](https://edelnera.vercel.app/#/admin) · [Инструкция на русском](README_RU.md)
